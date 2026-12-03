@@ -11,9 +11,13 @@ import FixPlan from "./FixPlan";
 import InventoryExport from "./InventoryExport";
 import ScanAlerts from "./ScanAlerts";
 import { keyLabel } from "@/lib/qsearch/algorithms";
+import { COVERAGE } from "@/lib/qsearch/cbom";
+import { findingsCsv } from "@/lib/qsearch/findingsCsv";
 import { buildCbom } from "@/lib/qsearch/cbom";
 import { fixFor } from "@/lib/qsearch/fixes";
 import { TAGS, isComment, isTestPath, tagsOf } from "@/lib/qsearch/tags";
+import { breakdown, locationOf } from "@/lib/qsearch/counts";
+import { executiveSummary } from "@/lib/qsearch/summary";
 import { useMemo, useState } from "react";
 import {
   MdArrowBack,
@@ -84,15 +88,16 @@ function SortableHeader({
     <button
       type="button"
       onClick={() => onSort(sortKeyName)}
+      aria-label={isActive ? `${label}, sorted ${dir === "asc" ? "ascending" : "descending"}` : `${label}, sort`}
       className="flex items-center gap-1 font-medium text-gray-700 hover:text-gray-900"
     >
       {label}
       {!isActive ? (
-        <MdUnfoldMore className="text-gray-300" />
+        <MdUnfoldMore aria-hidden="true" className="text-gray-500" />
       ) : dir === "asc" ? (
-        <MdArrowUpward />
+        <MdArrowUpward aria-hidden="true" />
       ) : (
-        <MdArrowDownward />
+        <MdArrowDownward aria-hidden="true" />
       )}
     </button>
   );
@@ -111,6 +116,9 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
   // Scans are not stored, so the time this result is first shown is the scan's
   // time. The page remounts this panel for every new result.
   const [completedAt] = useState(() => new Date());
+
+  // What each summary number counts, from the findings themselves.
+  const counts = useMemo(() => breakdown(result?.findings ?? []), [result]);
 
   // A new serial number each time the scan is shown, as CycloneDX requires per BOM.
   const cbom = useMemo(
@@ -172,13 +180,13 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
   const end = Math.min((page + 1) * PAGE_SIZE, sortedFindings.length);
 
   const stamp = completedAt.toISOString().slice(0, 10);
-  const { reports, ...scan } = result;
+  const { signed, ...scan } = result;
   const downloads = [
     { label: "CBOM (CycloneDX 1.6)", value: cbom ?? "", filename: `qsearch-cbom-${stamp}.cdx.json`, mimeType: "application/json" },
-    { label: "Findings (CSV)", value: reports.csv, filename: `qsearch-findings-${stamp}.csv`, mimeType: "text/csv" },
-    { label: "Executive summary", value: reports.summary, filename: `qsearch-summary-${stamp}.txt`, mimeType: "text/plain" },
-    result.signed
-      ? { label: "Findings (JSON, signed)", value: JSON.stringify(result.signed, null, 2), filename: `qsearch-findings-signed-${stamp}.json`, mimeType: "application/json" }
+    { label: "Findings (CSV)", value: findingsCsv(result.findings), filename: `qsearch-findings-${stamp}.csv`, mimeType: "text/csv" },
+    { label: "Executive summary", value: executiveSummary(result, completedAt), filename: `qsearch-summary-${stamp}.txt`, mimeType: "text/plain" },
+    signed
+      ? { label: "Findings (JSON)", value: JSON.stringify(signed, null, 2), filename: `qsearch-findings-${stamp}.json`, mimeType: "application/json" }
       : { label: "Findings (JSON)", value: JSON.stringify(scan, null, 2), filename: `qsearch-findings-${stamp}.json`, mimeType: "application/json" },
   ].filter((d) => d.value);
 
@@ -206,7 +214,11 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
           <StatCard
             label="Quantum-vulnerable"
             value={String(result.quantum_vulnerable)}
-            sub="Prioritize migration"
+            sub={
+              counts.vulnerableInTests > 0
+                ? `${counts.vulnerableInTests} in test files · ${counts.vulnerable - counts.vulnerableInTests} in other code`
+                : "Prioritize migration"
+            }
             accent={result.quantum_vulnerable > 0 ? "bad" : "neutral"}
             icon={<MdDangerous />}
           />
@@ -225,6 +237,14 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
             icon={<MdShield />}
           />
         </div>
+        <p className="mb-2 text-sm text-gray-500">
+          Counts are lines of code, not keys.{" "}
+          {counts.comments > 0
+            ? `${counts.comments} ${counts.comments === 1 ? "mention" : "mentions"} in comments, docs or test names ${counts.comments === 1 ? "is" : "are"} not counted (listed in the CSV). `
+            : ""}
+          {counts.vulnerableInTests > 0 ? "Totals include test files; the fix plan does not." : ""}
+        </p>
+        <p className="mb-4 text-sm text-gray-500">{COVERAGE}</p>
         <div className="flex w-full flex-wrap justify-end gap-2">
           {downloads.map((d) => (
             <DownloadButton key={d.label} label={d.label} value={d.value} filename={d.filename} mimeType={d.mimeType} />
@@ -272,11 +292,11 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
                 setPage(0);
               }}
             />
-            Show comments and documentation ({result.findings.filter(isComment).length})
+            Show mentions in comments, docs and test names ({result.findings.filter(isComment).length})
           </label>
         </div>
         {sortedFindings.length === 0 ? (
-          <p className="py-6 text-center text-sm text-gray-400">
+          <p className="py-6 text-center text-sm text-gray-500">
             {result.findings.length === 0 ? "No findings." : "No findings match these filters."}
           </p>
         ) : (
@@ -324,7 +344,18 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
                   <td
                     className={`${borderClass} px-4 py-3 text-sm whitespace-nowrap`}
                   >
-                    {f.algorithm}
+                    {/* A real button, so the details open from the keyboard too. */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveFinding(f);
+                      }}
+                      aria-label={`Details for ${f.algorithm} in ${f.asset}`}
+                      className="text-left hover:underline focus-visible:underline"
+                    >
+                      {f.algorithm}
+                    </button>
                   </td>
                   <td className={`${borderClass} px-4 py-3`}>
                     <Badge variant={classificationVariant(f.classification)}>
@@ -344,7 +375,7 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
                   <td
                     className={`${borderClass} px-4 py-3 font-mono text-xs text-gray-500 truncate max-w-[320px]`}
                   >
-                    {f.asset}
+                    {locationOf(f)}
                   </td>
                   <td className={`${borderClass} px-4 py-3`}>
                     <div className="flex flex-wrap gap-1">
@@ -427,7 +458,7 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
                 },
                 { label: "Confidence", value: activeFinding.confidence },
                 { label: "Provenance", value: activeFinding.provenance },
-                { label: "Asset", value: activeFinding.asset },
+                { label: "Asset", value: locationOf(activeFinding) },
                 { label: "Evidence", value: activeFinding.evidence },
                 { label: "Detail", value: activeFinding.detail },
                 {
@@ -452,7 +483,7 @@ export default function ScanResults({ result }: { result: ScanResult | null }) {
                   className={`grid grid-cols-[120px_1fr] gap-x-4 px-4 py-3 ${i === arr.length - 1 ? "" : "border-b-2 border-gray-50"
                     }`}
                 >
-                  <dt className="text-xs flex items-center uppercase font-medium tracking-wide text-gray-400">
+                  <dt className="text-xs flex items-center uppercase font-medium tracking-wide text-gray-500">
                     {row.label}
                   </dt>
                   <dd className="break-all text-gray-700">

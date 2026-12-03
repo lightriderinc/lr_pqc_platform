@@ -36,13 +36,6 @@ const QSEARCH_BIN = join(
 const SINGLE_FILE_EXTS = new Set(SINGLE_FILE_LIST);
 
 /** Report files qSearch writes, returned for download alongside the findings. */
-const REPORT_FILES = {
-  csv: "findings.csv",
-  summary: "executive-summary.txt",
-} as const;
-
-export type ScanReports = Record<keyof typeof REPORT_FILES, string>;
-
 /** A scan as qSearch produced it. Nothing is stored: results live only in the page. */
 export type ScanData = {
   files_scanned: number;
@@ -65,7 +58,6 @@ export type ScanData = {
     keySource?: KeySource | null;
     certificate?: CertificateDetails | null;
   }>;
-  reports: ScanReports;
 };
 
 export type ScanResult = ScanData & {
@@ -219,12 +211,9 @@ export async function runQSearch(formData: FormData): Promise<QSearchResponse> {
 
     const read = (name: string) => readFile(join(outDir, name), "utf8");
     const raw = JSON.parse(await read("findings.json"));
-    const reports = Object.fromEntries(
-      await Promise.all(Object.entries(REPORT_FILES).map(async ([key, name]) => [key, await read(name)])),
-    ) as ScanReports;
 
     const findings = raw.findings ?? [];
-    // Matches in comments and documentation (confidence "low") are listed
+    // Matches in comments, documentation and messages (confidence "low") are listed
     // but not counted.
     const counted = findings.filter((f: { confidence?: string }) => f.confidence !== "low");
     const data: ScanData = {
@@ -262,7 +251,6 @@ export async function runQSearch(formData: FormData): Promise<QSearchResponse> {
           confidence: f.confidence ?? "",
         }),
       ),
-      reports,
     };
     // Read before the uploaded files are deleted in `finally`.
     const keys = await keyDetails(data.findings, srcDir);

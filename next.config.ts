@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  // Do not advertise the framework in every response (X-Powered-By: Next.js).
+  poweredByHeader: false,
   experimental: {
     serverActions: {
       // qSearch accepts uploads up to 4 MB (src/lib/qsearch/uploads.ts),

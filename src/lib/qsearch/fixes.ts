@@ -44,17 +44,17 @@ export const GROUPS: { group: FixGroup; label: string; intro: string }[] = [
   {
     group: "config",
     label: "Change configuration",
-    intro: "The fastest protection against harvest now, decrypt later: a setting, not a code change.",
+    intro: "A setting, not a code change. The fastest protection against harvest now, decrypt later.",
   },
   { group: "code", label: "Migrate code", intro: "Replace quantum-vulnerable algorithms in your own code with ML-DSA and ML-KEM." },
   {
     group: "plan",
     label: "Plan with vendors and standards",
-    intro: "Depends on software, providers or standards outside your code. Track these and act when support arrives.",
+    intro: "Depends on vendors or standards. Track these and act when support arrives.",
   },
 ];
 
-type Lang = "python" | "node" | "go" | "java" | "c" | "rust";
+type Lang = "python" | "node" | "go" | "java" | "c" | "rust" | "csharp";
 
 const LANGS: Record<string, Lang> = {
   py: "python",
@@ -74,6 +74,7 @@ const LANGS: Record<string, Lang> = {
   cpp: "c",
   hpp: "c",
   rs: "rust",
+  cs: "csharp",
 };
 
 const LANG_NAME: Record<Lang, string> = {
@@ -83,6 +84,7 @@ const LANG_NAME: Record<Lang, string> = {
   java: "Java",
   c: "C and C++",
   rust: "Rust",
+  csharp: "C# and .NET",
 };
 
 const baseName = (asset: string) => asset.split("/").pop() ?? asset;
@@ -94,13 +96,13 @@ const PRIVATE_KEY: Fix = {
   id: "now:private-key",
   group: "now",
   title: "Replace private keys stored in the code",
-  why: "Anyone who can read this repository can use these keys today. Keys used only by tests are usually harmless, but only if they were never used anywhere else.",
+  why: "Anyone who can read this repository can use these keys. Test keys are safe only if never used elsewhere.",
   steps: [
-    "Generate a new key pair, and move every system that uses the old key to the new one.",
-    "Revoke the old key: revoke its certificate, or remove its public key wherever it is trusted (servers, identity providers, partners).",
-    "Delete the file and remove it from the repository's history, then force-push and ask everyone to clone again. Deleting it in a new commit leaves it in the history.",
-    "Keep keys out of code from now on: use a secret manager or environment variables, and a secret scanner before each commit.",
-    "For test keys: generate them when the tests run instead of storing them.",
+    "Generate a new key pair and move every system to it.",
+    "Revoke the old key: revoke its certificate or remove its public key wherever it is trusted.",
+    "Remove the file from the repository history (a new commit is not enough), force-push, and have everyone clone again.",
+    "Keep keys out of code: use a secret manager and a secret scanner before each commit.",
+    "Generate test keys when the tests run instead of storing them.",
   ],
   code: { language: "bash", text: "# Removes the file from every commit (needs git-filter-repo)\ngit filter-repo --invert-paths --path path/to/private-key.pem" },
 };
@@ -109,11 +111,11 @@ const EXPIRED_CERT: Fix = {
   id: "now:expired-certificate",
   group: "now",
   title: "Renew or remove expired certificates",
-  why: "An expired certificate fails verification today: connections and signature checks that rely on it break.",
+  why: "Expired certificates fail verification: anything relying on them breaks.",
   steps: [
-    "If the certificate is still in use, renew it, and set up automatic renewal (for example ACME) so it cannot expire unnoticed again.",
-    "If nothing uses it any more, delete it from the repository.",
-    "If it is a test fixture meant to be expired, mark the file clearly as test data.",
+    "If still in use, renew it and automate renewal (for example ACME).",
+    "If unused, delete it.",
+    "If it is meant to be expired for a test, label it as test data.",
   ],
 };
 
@@ -129,11 +131,11 @@ const hashFix = (lang: Lang | null): Fix => ({
   id: `now:hash:${lang ?? "other"}`,
   group: "now",
   title: `Replace MD5 and SHA-1${lang ? ` (${LANG_NAME[lang]})` : ""}`,
-  why: "Collisions in MD5 and SHA-1 can be produced today. Use SHA-256 (or SHA-3). For passwords, use a password hashing function such as Argon2id, scrypt or bcrypt, never a plain hash.",
+  why: "MD5 and SHA-1 collisions can be made today. Use SHA-256; for passwords use Argon2id, scrypt or bcrypt.",
   steps: [
-    "Replace MD5 and SHA-1 with SHA-256 wherever the result protects something: signatures, integrity checks, tokens, file verification.",
-    "Where a stored value was created with the old hash, compute both during a transition period, or re-hash when the data is next written.",
-    "Where the hash is only a non-security checksum (a cache key, for example), the change is not urgent, but it avoids confusion and repeated scanner findings.",
+    "Use SHA-256 wherever the hash protects something: signatures, integrity checks, tokens.",
+    "For stored hashes, compute both during the switch, or re-hash on the next write.",
+    "Non-security checksums, such as cache keys, are not urgent.",
   ],
   code: lang && HASH_CODE[lang] ? { language: lang, text: HASH_CODE[lang]! } : undefined,
 });
@@ -152,12 +154,12 @@ const CIPHER_CODE: Partial<Record<Lang, string>> = {
 const cipherFix = (lang: Lang | null): Fix => ({
   id: `now:cipher:${lang ?? "other"}`,
   group: "now",
-  title: `Replace DES, 3DES and RC4${lang ? ` (${LANG_NAME[lang]})` : ""}`,
-  why: "These ciphers can be broken or are deprecated today. Use AES-256-GCM (or ChaCha20-Poly1305), which also detects tampering. AES-256 stays strong against quantum computers.",
+  title: `Replace DES, 3DES, RC2 and RC4${lang ? ` (${LANG_NAME[lang]})` : ""}`,
+  why: "These ciphers are broken or deprecated. Use AES-256-GCM or ChaCha20-Poly1305; AES-256 stays strong against quantum computers.",
   steps: [
-    "Encrypt new data with AES-256-GCM, using a fresh random nonce for every message.",
-    "Decrypt existing data with the old cipher once, and re-encrypt it with the new one.",
-    "Rotate any keys that were used with the old cipher.",
+    "Encrypt new data with AES-256-GCM and a fresh random nonce per message.",
+    "Re-encrypt existing data with the new cipher.",
+    "Rotate keys used with the old cipher.",
   ],
   code: lang && CIPHER_CODE[lang] ? { language: lang, text: CIPHER_CODE[lang]! } : undefined,
 });
@@ -166,28 +168,28 @@ const SMALL_KEY: Fix = {
   id: "now:small-key",
   group: "now",
   title: "Replace keys that are too small to be safe today",
-  why: "RSA keys under 2048 bits, and DSA keys, are weak or deprecated today, before any quantum computer. OpenSSH 10 has removed DSA altogether.",
+  why: "RSA under 2048 bits and DSA are weak today, even without a quantum computer. OpenSSH 10 removed DSA.",
   steps: [
-    "Replace these keys now. Where the code changes anyway, go straight to post-quantum: ML-DSA for signing, ML-KEM for key exchange (see the code migrations below).",
-    "Where something must stay classical for now, use at least RSA-3072 or ECDSA P-256 as a stopgap.",
-    "Revoke the old keys once nothing uses them.",
+    "Replace them now. If the code is changing anyway, go straight to ML-DSA (signing) or ML-KEM (key exchange).",
+    "If it must stay classical for now, use RSA-3072 or ECDSA P-256.",
+    "Revoke the old keys once unused.",
   ],
 };
 
 // ---------- configuration ----------
 
 const TLS_VERIFY =
-  "From a machine with OpenSSL 3.5 or later: `openssl s_client -connect your.host:443 -groups X25519MLKEM768 -brief </dev/null`. \"Negotiated TLS1.3 group: X25519MLKEM768\" means it works; \"handshake failure\" means it is not on yet. Or run qSearch's Check a server.";
+  "With OpenSSL 3.5+: `openssl s_client -connect your.host:443 -groups X25519MLKEM768 -brief </dev/null`. \"Negotiated TLS1.3 group: X25519MLKEM768\" means it works. Or use Check a server.";
 
 const TLS_FIXES: Record<"nginx" | "apache" | "haproxy" | "tls", Fix> = {
   nginx: {
     id: "config:nginx",
     group: "config",
     title: "Turn on post-quantum key exchange in nginx",
-    why: "Traffic recorded today can be decrypted once a large quantum computer exists. The hybrid X25519MLKEM768 protects it now, and keeps working with clients that only know X25519 or P-256.",
+    why: "Traffic recorded today could be decrypted by a future quantum computer. Hybrid X25519MLKEM768 protects it now and still works with older clients.",
     steps: [
       "Check which OpenSSL nginx uses: `nginx -V`. It needs OpenSSL 3.5 or later; upgrade the package or the build if not.",
-      "With OpenSSL 3.5, nginx's default already prefers X25519MLKEM768. An explicit ssl_ecdh_curve list without it turns it off: change the line as shown, or remove it.",
+      "With OpenSSL 3.5, nginx prefers X25519MLKEM768 by default. An ssl_ecdh_curve line without it turns it off: change it as shown, or remove it.",
       "Reload: `nginx -t && nginx -s reload`.",
     ],
     code: {
@@ -201,7 +203,7 @@ const TLS_FIXES: Record<"nginx" | "apache" | "haproxy" | "tls", Fix> = {
     id: "config:apache",
     group: "config",
     title: "Turn on post-quantum key exchange in Apache",
-    why: "Traffic recorded today can be decrypted once a large quantum computer exists. The hybrid X25519MLKEM768 protects it now, and keeps working with older clients.",
+    why: "Traffic recorded today could be decrypted by a future quantum computer. Hybrid X25519MLKEM768 protects it now and still works with older clients.",
     steps: [
       "Check that mod_ssl uses OpenSSL 3.5 or later (the server's startup log names the version).",
       "Add the line shown to the SSL virtual host, or replace an existing Curves line.",
@@ -215,7 +217,7 @@ const TLS_FIXES: Record<"nginx" | "apache" | "haproxy" | "tls", Fix> = {
     id: "config:haproxy",
     group: "config",
     title: "Turn on post-quantum key exchange in HAProxy",
-    why: "Traffic recorded today can be decrypted once a large quantum computer exists. The hybrid X25519MLKEM768 protects it now, and keeps working with older clients.",
+    why: "Traffic recorded today could be decrypted by a future quantum computer. Hybrid X25519MLKEM768 protects it now and still works with older clients.",
     steps: [
       "Check the TLS library: `haproxy -vv` must show OpenSSL 3.5 or later (or AWS-LC).",
       "Set the curves in the global section as shown, or with `curves` on each bind line.",
@@ -229,11 +231,11 @@ const TLS_FIXES: Record<"nginx" | "apache" | "haproxy" | "tls", Fix> = {
     id: "config:tls",
     group: "config",
     title: "Turn on post-quantum key exchange in TLS settings",
-    why: "Traffic recorded today can be decrypted once a large quantum computer exists. The hybrid X25519MLKEM768 protects it now.",
+    why: "Traffic recorded today could be decrypted by a future quantum computer. Hybrid X25519MLKEM768 protects it now and still works with older clients.",
     steps: [
-      "Find the TLS library behind this setting. OpenSSL 3.5 or later, and Go 1.24 or later, offer X25519MLKEM768 by default.",
-      "Remove explicit group or curve lists that leave it out, or put X25519MLKEM768 first, followed by X25519 for older clients.",
-      "For managed load balancers and CDNs, check the provider's post-quantum setting or roadmap.",
+      "Find the TLS library behind this setting. OpenSSL 3.5+ and Go 1.24+ offer X25519MLKEM768 by default.",
+      "Remove group lists that leave it out, or put X25519MLKEM768 first, then X25519.",
+      "Load balancers and CDNs: use the provider's post-quantum setting.",
     ],
     code: { language: "text", text: "X25519MLKEM768:X25519:prime256v1" },
     verify: TLS_VERIFY,
@@ -244,10 +246,10 @@ const SSH_KEX: Fix = {
   id: "config:ssh-kex",
   group: "config",
   title: "Turn on post-quantum key exchange in OpenSSH",
-  why: "Recorded SSH sessions could be decrypted later. OpenSSH 10 already uses post-quantum key exchange by default; a KexAlgorithms line that leaves it out switches it off. Use the line for your version: older versions reject names they do not know, and sshd will not start.",
+  why: "Recorded SSH sessions could be decrypted later. OpenSSH 10 uses post-quantum key exchange by default; a KexAlgorithms line without it turns it off. Use the line for your version, or sshd will not start.",
   steps: [
     "Check the version on the server: `ssh -V`.",
-    "If your config has a KexAlgorithms line, replace it with the line for your version. If not, OpenSSH 9.0 and later already use post-quantum key exchange.",
+    "Replace any KexAlgorithms line with the one for your version. Without one, OpenSSH 9.0+ already uses post-quantum.",
     "Before reloading, test the configuration: `sshd -t`. Keep an existing session open until a new one connects.",
     "Older than 9.0: upgrade OpenSSH.",
   ],
@@ -263,10 +265,10 @@ const SSH_HOST_KEY: Fix = {
   id: "plan:ssh-host-key",
   group: "plan",
   title: "SSH host and user keys: track post-quantum support",
-  why: "SSH keys sign the connection as it happens, so a future quantum computer cannot forge sessions recorded today. Key exchange is the urgent part (see the OpenSSH configuration fix).",
+  why: "SSH keys sign live connections, so recorded sessions cannot be forged later. Key exchange is the urgent part.",
   steps: [
-    "Check your OpenSSH version's release notes for post-quantum signature keys, and plan to adopt them when available.",
-    "Meanwhile prefer Ed25519 keys over RSA, and remove DSA keys now (OpenSSH 10 removed DSA).",
+    "Adopt post-quantum signature keys when OpenSSH supports them.",
+    "Meanwhile prefer Ed25519 over RSA, and remove DSA keys now.",
   ],
 };
 
@@ -305,6 +307,8 @@ const REQUIRES: Record<Lang, string> = {
   java: "Java 24 or later (ML-KEM and ML-DSA are built in); Bouncy Castle for older Java",
   c: "OpenSSL 3.5 or later",
   rust: "RustCrypto's ml-kem and ml-dsa crates (still pre-1.0: check their status before production use), or aws-lc-rs",
+  csharp:
+    ".NET 10 or later (MLKem and MLDsa in System.Security.Cryptography). They need OpenSSL 3.5 or later on Linux, or an up-to-date Windows 11; check MLKem.IsSupported and MLDsa.IsSupported at run time",
 };
 
 type Use = "sign" | "kem" | "both";
@@ -325,24 +329,24 @@ function codeFix(lang: Lang | null, use: Use): Fix {
   const kem = lang ? KEM_CODE[lang] : undefined;
   const text = use === "sign" ? sign : use === "kem" ? kem : lang === "go" ? GO_BOTH : combine(lang, sign, kem);
   const hybrid =
-    "For a protocol you design yourself, combine ML-KEM with X25519 (a hybrid) and derive the key from both secrets, as TLS does with X25519MLKEM768: you stay protected if either one is broken.";
+    "In your own protocols, combine ML-KEM with X25519 and derive the key from both, as TLS does. You stay safe if either breaks.";
   const steps: Record<Use, string[]> = {
     sign: [
-      "Generate an ML-DSA-65 key pair and sign with it, as shown.",
-      "Update every verifier to accept ML-DSA. During the move, sign with both the old and new key, or version your signature format, so old and new verifiers both work.",
-      "ML-DSA signatures and public keys are much larger (3,309 and 1,952 bytes for ML-DSA-65): check size limits in databases, headers and protocols.",
-      "Retire the old key once every verifier uses the new one.",
+      "Generate an ML-DSA-65 key pair and sign, as shown.",
+      "Update every verifier. During the move, sign with both keys or version the signature format.",
+      "ML-DSA-65 signatures are 3,309 bytes and public keys 1,952: check size limits.",
+      "Retire the old key once all verifiers use the new one.",
     ],
     kem: [
-      "Replace the key agreement with ML-KEM-768, as shown. ML-KEM is a key encapsulation: one side creates the secret for the other's public key, rather than both sides combining key shares.",
+      "Replace the key agreement with ML-KEM-768, as shown. One side creates the secret for the other's public key.",
       hybrid,
-      "ML-KEM public keys and ciphertexts are larger (1,184 and 1,088 bytes for ML-KEM-768): check size limits in protocols and storage.",
+      "ML-KEM-768 public keys are 1,184 bytes and ciphertexts 1,088: check size limits.",
     ],
     both: [
-      "These keys may sign, agree keys, or both. Find which in the code: signing moves to ML-DSA, key exchange to ML-KEM.",
-      "Signing: generate ML-DSA-65 keys and update every verifier; sign with both old and new keys during the move.",
+      "Find what each key does: signing moves to ML-DSA, key exchange to ML-KEM.",
+      "Signing: use ML-DSA-65, update every verifier, and sign with both keys during the move.",
       `Key exchange: use ML-KEM-768. ${hybrid}`,
-      "Post-quantum keys, signatures and ciphertexts are much larger: check size limits.",
+      "Post-quantum keys and signatures are much larger: check size limits.",
     ],
   };
   return {
@@ -354,7 +358,7 @@ function codeFix(lang: Lang | null, use: Use): Fix {
         : use === "kem"
           ? `Move key exchange to ML-KEM${where}`
           : `Move RSA and elliptic-curve keys to ML-DSA and ML-KEM${where}`,
-    why: "A large quantum computer breaks RSA and elliptic-curve cryptography. ML-DSA (FIPS 204) replaces them for signatures; ML-KEM (FIPS 203) for key exchange.",
+    why: "Quantum computers break RSA and elliptic curves. Use ML-DSA (FIPS 204) for signatures and ML-KEM (FIPS 203) for key exchange.",
     steps: steps[use],
     code: text && lang ? { language: lang, text } : undefined,
     requires: lang ? REQUIRES[lang] : "A maintained ML-KEM and ML-DSA implementation for this language, such as OpenSSL 3.5 bindings",
@@ -367,11 +371,11 @@ const JWT: Fix = {
   id: "plan:jwt",
   group: "plan",
   title: "JWT signing: track post-quantum support",
-  why: "RS256, ES256 and similar sign tokens with RSA or ECDSA. Post-quantum signature algorithms for JWTs (ML-DSA for JOSE) are going through the IETF standards process, and libraries and identity providers are adding support.",
+  why: "RS256, ES256 and similar use RSA or ECDSA. ML-DSA for JWTs is being standardized at the IETF.",
   steps: [
-    "Ask your identity provider and JWT library when they will support ML-DSA signatures.",
-    "Keep token lifetimes short and rotate signing keys regularly, so moving to a new algorithm is a key rotation rather than a redesign.",
-    "Choose the signing algorithm in one place instead of hard-coding it across services.",
+    "Ask your identity provider and JWT library when they will support ML-DSA.",
+    "Keep tokens short-lived and rotate keys, so switching is just a rotation.",
+    "Set the signing algorithm in one place.",
   ],
 };
 
@@ -379,11 +383,11 @@ const CERTIFICATE: Fix = {
   id: "plan:certificate",
   group: "plan",
   title: "Certificates: plan for post-quantum signatures",
-  why: "A certificate's signature can only be forged once a large quantum computer exists, so this is less urgent than key exchange. Post-quantum certificates for public websites depend on certificate authorities and browsers, which are still moving to them.",
+  why: "Less urgent than key exchange: forging needs a quantum computer at the time. Public post-quantum certificates depend on CAs and browsers.",
   steps: [
-    "Automate renewal, so moving to a new algorithm becomes a configuration change.",
-    "List which clients verify these certificates; each must support ML-DSA before you switch.",
-    "For a private (internal) certificate authority, you can try ML-DSA certificates now with OpenSSL 3.5, as shown.",
+    "Automate renewal, so an algorithm change is a config change.",
+    "List the clients that verify them; each must support ML-DSA first.",
+    "For an internal CA, you can try ML-DSA certificates now with OpenSSL 3.5, as shown.",
   ],
   code: {
     language: "bash",
@@ -395,10 +399,10 @@ const KEY_FILE: Fix = {
   id: "plan:key-file",
   group: "plan",
   title: "Key files: replace when the code using them migrates",
-  why: "These public keys are RSA or elliptic-curve. They are replaced together with the code that uses them.",
+  why: "RSA or elliptic-curve public keys. Replace them with the code that uses them.",
   steps: [
-    "Find what uses each key: what it signs or verifies, or which connections it protects.",
-    "When that code moves to ML-DSA or ML-KEM, generate the new keys, as shown.",
+    "Find what each key signs, verifies or protects.",
+    "When that code moves to ML-DSA or ML-KEM, generate new keys as shown.",
   ],
   code: {
     language: "bash",
@@ -412,11 +416,11 @@ const HOSTS_TLS: Fix = {
   id: "config:hosts-tls",
   group: "config",
   title: "Turn on post-quantum key exchange on these public servers",
-  why: "Traffic to these servers recorded today can be decrypted once a large quantum computer exists. The hybrid X25519MLKEM768 protects it now, and keeps working with older clients.",
+  why: "Traffic recorded today could be decrypted by a future quantum computer. Hybrid X25519MLKEM768 protects it now and still works with older clients.",
   steps: [
-    "Find what answers on each host: your own web server, a load balancer, or a CDN.",
-    "Your own servers: use OpenSSL 3.5 or later (it offers X25519MLKEM768 by default), and remove group lists that leave it out. The nginx, Apache and HAProxy settings are in qSearch's fix plan for code scans.",
-    "Load balancers and CDNs: turn on the provider's post-quantum option, or ask for their roadmap.",
+    "Find what answers on each host: your server, a load balancer or a CDN.",
+    "Your servers: use OpenSSL 3.5+ (X25519MLKEM768 by default) and remove group lists that leave it out.",
+    "Load balancers and CDNs: turn on the provider's post-quantum option.",
   ],
   verify: TLS_VERIFY,
 };
@@ -425,11 +429,11 @@ const DKIM_PLAN: Fix = {
   id: "plan:dkim",
   group: "plan",
   title: "Email signing (DKIM): keep keys strong, track post-quantum",
-  why: "DKIM signatures show an email really came from your domain. They are checked when the email arrives, so a future quantum computer cannot forge mail already delivered. No post-quantum DKIM algorithm is in general use yet.",
+  why: "DKIM is checked when mail arrives, so delivered mail cannot be forged later. No post-quantum DKIM is in general use yet.",
   steps: [
-    "Keep DKIM keys at 2048-bit RSA (or add Ed25519 alongside RSA where your mail provider supports it).",
-    "Rotate keys regularly: publish a new selector, switch signing to it, then remove the old record.",
-    "Ask your mail provider about their post-quantum plans.",
+    "Keep DKIM keys at RSA-2048 (add Ed25519 where your provider supports it).",
+    "Rotate keys: publish a new selector, switch to it, remove the old record.",
+    "Ask your mail provider about post-quantum plans.",
   ],
 };
 
@@ -437,11 +441,11 @@ const DKIM_SMALL: Fix = {
   id: "now:dkim-small",
   group: "now",
   title: "Replace DKIM keys under 2048 bits",
-  why: "RSA keys under 2048 bits are considered too weak today, before any quantum computer, and some mail providers treat them as untrusted.",
+  why: "RSA under 2048 bits is too weak today; some mail providers distrust it.",
   steps: [
-    "Create a 2048-bit DKIM key in your mail provider or mail server, under a new selector.",
-    "Publish the new selector's TXT record, then switch signing to it.",
-    "Remove the old selector's record once mail is signed with the new key.",
+    "Create a 2048-bit DKIM key under a new selector.",
+    "Publish its TXT record and switch signing to it.",
+    "Remove the old record.",
   ],
 };
 
@@ -449,10 +453,10 @@ const DNSSEC_PLAN: Fix = {
   id: "plan:dnssec",
   group: "plan",
   title: "DNSSEC: track post-quantum algorithms",
-  why: "DNSSEC signatures are checked when DNS answers are used, so forging them needs a quantum computer at that time. No post-quantum DNSSEC algorithm is in general use yet.",
+  why: "Forging DNSSEC needs a quantum computer at lookup time. No post-quantum DNSSEC is in general use yet.",
   steps: [
-    "Prefer ECDSA P-256 (algorithm 13): small, fast, and supported by almost all resolvers.",
-    "Keep key rollovers automated with your DNS provider, so a future algorithm change is routine.",
+    "Prefer ECDSA P-256 (algorithm 13).",
+    "Automate key rollovers with your DNS provider.",
   ],
 };
 
@@ -460,10 +464,10 @@ const DNSSEC_SHA1: Fix = {
   id: "now:dnssec-sha1",
   group: "now",
   title: "Replace DNSSEC algorithms that use SHA-1",
-  why: "DNSSEC algorithms 5 and 7 (RSA with SHA-1) rely on SHA-1, which is broken today, and some resolvers no longer accept them.",
+  why: "Algorithms 5 and 7 use SHA-1, which is broken; some resolvers reject them.",
   steps: [
-    "Move the zone to algorithm 13 (ECDSA P-256), or 8 (RSA/SHA-256), with an algorithm rollover at your DNS provider.",
-    "Update the DS record at your registrar as part of the rollover, following the provider's steps.",
+    "Roll the zone over to algorithm 13 (ECDSA P-256) or 8 (RSA/SHA-256) at your DNS provider.",
+    "Update the DS record at your registrar during the rollover.",
   ],
 };
 
@@ -491,14 +495,17 @@ function configKind(asset: string, detail: string): "ssh" | "nginx" | "apache" |
 }
 
 const WEAK_HASH = new Set(["MD5", "SHA-1"]);
-const WEAK_CIPHER = new Set(["DES", "3DES", "RC4"]);
+const WEAK_CIPHER = new Set(["DES", "3DES", "RC4", "RC2"]);
 
 /** The fix for one finding, or null when none is needed (post-quantum, context, comments). */
 export function fixFor(f: FixFinding, now: Date): Fix | null {
-  if (f.classification !== "quantum-vulnerable" || isComment(f)) return null;
+  if (isComment(f)) return null;
+  // A private key in the files is exposed whatever its algorithm, including an
+  // encrypted key whose algorithm cannot be read (classified as context).
+  if (/key material at rest/i.test(f.service)) return PRIVATE_KEY;
+  if (f.classification !== "quantum-vulnerable") return null;
   const detail = f.detail ?? "";
   const lang = langOf(f.asset);
-  if (/key material at rest/i.test(f.service)) return PRIVATE_KEY;
   if (f.certificate && new Date(f.certificate.notValidAfter) < now) return EXPIRED_CERT;
   // The 2048-bit floor is for RSA; a 256-bit Ed25519 key is strong.
   if (/DKIM/.test(f.service)) return /^RSA/.test(f.algorithm) && f.keyBits && f.keyBits < 2048 ? DKIM_SMALL : DKIM_PLAN;
@@ -624,12 +631,15 @@ export const FORMATS: Record<string, { label: string; fence: string }> = {
   text: { label: "Text", fence: "text" },
 };
 
-export const places = (count: number, locations: string[]) =>
-  `${count} ${count === 1 ? "finding" : "findings"}${locations.length !== count ? ` in ${locations.length} ${locations.length === 1 ? "place" : "places"}` : ""}`;
+/** "24 findings in 21 files": counted by file, like the alerts above the plan. */
+export const places = (count: number, locations: string[]) => {
+  const files = new Set(locations.map((l) => l.replace(/:\d+$/, ""))).size;
+  return `${count} ${count === 1 ? "finding" : "findings"}${files < count ? ` in ${files} ${files === 1 ? "file" : "files"}` : ""}`;
+};
 
 /** The plan as a Markdown document a team can work through. */
 export const hybridNote = (n: number) =>
-  `${n} ${n === 1 ? "finding is" : "findings are"} left out: classical key exchange in files that also offer post-quantum key exchange (ML-KEM). Each is either the classical half of a hybrid, which needs no change, or a fallback offered beside it, which can be removed once every peer supports the hybrid.`;
+  `${n} classical key ${n === 1 ? "exchange is" : "exchanges are"} left out: ${n === 1 ? "it sits" : "they sit"} beside ML-KEM (hybrid or fallback).`;
 
 /** The plan as a Markdown document a team can work through. */
 export function fixPlanMarkdown(plan: FixPlan, source: string): string {

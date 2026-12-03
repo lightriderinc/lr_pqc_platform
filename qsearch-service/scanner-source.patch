@@ -1,0 +1,2360 @@
+diff --git a/qsearch/Cargo.lock b/qsearch/Cargo.lock
+index c98b7d2..a4d7c69 100644
+--- a/qsearch/Cargo.lock
++++ b/qsearch/Cargo.lock
+@@ -4,4 +4,4 @@ version = 4
+ 
+ [[package]]
+ name = "qsearch"
+-version = "1.3.0"
++version = "1.5.0"
+diff --git a/qsearch/Cargo.toml b/qsearch/Cargo.toml
+index cb4fdd8..b70bb9c 100644
+--- a/qsearch/Cargo.toml
++++ b/qsearch/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "qsearch"
+-version = "1.3.0"
++version = "1.5.0"
+ edition = "2021"
+ description = "Veloce qSearch: cryptographic discovery and CBOM engine (Lightrider Inc)"
+ license-file = "../LICENSE"
+diff --git a/qsearch/bench/corpus/c/tls.c b/qsearch/bench/corpus/c/tls.c
+new file mode 100644
+index 0000000..37273be
+--- /dev/null
++++ b/qsearch/bench/corpus/c/tls.c
+@@ -0,0 +1,12 @@
++#include <openssl/ssl.h>
++#include <openssl/rsa.h>
++#include <openssl/ec.h>
++#include <openssl/dh.h>
++
++int setup(RSA *r, BIGNUM *e, DH *dh) {
++    RSA_generate_key_ex(r, 2048, e, NULL);
++    EC_KEY *k = EC_KEY_new_by_curve_name(NID_X9_62_prime256v1);
++    DH_generate_key(dh);
++    const EVP_CIPHER *c = EVP_des_ede3_cbc();
++    return k != NULL && c != NULL;
++}
+diff --git a/qsearch/bench/corpus/config/nginx.conf b/qsearch/bench/corpus/config/nginx.conf
+new file mode 100644
+index 0000000..73113db
+--- /dev/null
++++ b/qsearch/bench/corpus/config/nginx.conf
+@@ -0,0 +1,6 @@
++server {
++    listen 443 ssl;
++    ssl_protocols TLSv1.3;
++    ssl_ecdh_curve X25519MLKEM768:X25519;
++    ssl_ciphers ECDHE-RSA-AES256-GCM-SHA384;
++}
+diff --git a/qsearch/bench/corpus/config/sshd_config b/qsearch/bench/corpus/config/sshd_config
+new file mode 100644
+index 0000000..ca6d201
+--- /dev/null
++++ b/qsearch/bench/corpus/config/sshd_config
+@@ -0,0 +1,3 @@
++HostKey /etc/ssh/ssh_host_rsa_key
++HostKey /etc/ssh/ssh_host_ed25519_key
++KexAlgorithms mlkem768x25519-sha256,curve25519-sha256
+diff --git a/qsearch/bench/corpus/docs/README.md b/qsearch/bench/corpus/docs/README.md
+new file mode 100644
+index 0000000..1671af6
+--- /dev/null
++++ b/qsearch/bench/corpus/docs/README.md
+@@ -0,0 +1,4 @@
++# Payments service
++
++We removed RSA and MD5 from this service in 2024. Do not reintroduce DES or RC4.
++Signing now uses ECDSA until ML-DSA is available.
+diff --git a/qsearch/bench/corpus/go/keys.go b/qsearch/bench/corpus/go/keys.go
+new file mode 100644
+index 0000000..a2852e9
+--- /dev/null
++++ b/qsearch/bench/corpus/go/keys.go
+@@ -0,0 +1,24 @@
++package keys
++
++import (
++	"crypto/ecdh"
++	"crypto/ecdsa"
++	"crypto/ed25519"
++	"crypto/elliptic"
++	"crypto/rand"
++	"crypto/rsa"
++)
++
++func Generate() error {
++	if _, err := rsa.GenerateKey(rand.Reader, 4096); err != nil {
++		return err
++	}
++	if _, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader); err != nil {
++		return err
++	}
++	if _, _, err := ed25519.GenerateKey(nil); err != nil {
++		return err
++	}
++	_, err := ecdh.X25519().GenerateKey(rand.Reader)
++	return err
++}
+diff --git a/qsearch/bench/corpus/java/Crypto.java b/qsearch/bench/corpus/java/Crypto.java
+new file mode 100644
+index 0000000..453412c
+--- /dev/null
++++ b/qsearch/bench/corpus/java/Crypto.java
+@@ -0,0 +1,16 @@
++import java.security.KeyPairGenerator;
++import java.security.MessageDigest;
++import java.security.Signature;
++import javax.crypto.Cipher;
++import javax.crypto.KeyAgreement;
++
++class Crypto {
++    void run() throws Exception {
++        KeyPairGenerator gen = KeyPairGenerator.getInstance("RSA");
++        gen.initialize(2048);
++        Signature sig = Signature.getInstance("SHA256withECDSA");
++        Cipher legacy = Cipher.getInstance("DESede/CBC/PKCS5Padding");
++        MessageDigest sha = MessageDigest.getInstance("SHA-1");
++        KeyAgreement agree = KeyAgreement.getInstance("ECDH");
++    }
++}
+diff --git a/qsearch/bench/corpus/js/sign.js b/qsearch/bench/corpus/js/sign.js
+new file mode 100644
+index 0000000..c6ee761
+--- /dev/null
++++ b/qsearch/bench/corpus/js/sign.js
+@@ -0,0 +1,25 @@
++const crypto = require('crypto');
++const jwt = require('jsonwebtoken');
++
++const dsaScore = 3; // dsa here means data structures and algorithms
++
++function keys() {
++  const rsaPair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
++  const ecPair = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
++  return { rsaPair, ecPair };
++}
++
++function token(payload, key) {
++  return jwt.sign(payload, key, { algorithm: 'ES256' });
++}
++
++function etag(body) {
++  return crypto.createHash('md5').update(body).digest('hex');
++}
++
++function exchange() {
++  const ecdh = crypto.createECDH('secp521r1');
++  return ecdh.generateKeys();
++}
++
++module.exports = { keys, token, etag, exchange, dsaScore };
+diff --git a/qsearch/bench/corpus/pq/pqc.py b/qsearch/bench/corpus/pq/pqc.py
+new file mode 100644
+index 0000000..14d30d1
+--- /dev/null
++++ b/qsearch/bench/corpus/pq/pqc.py
+@@ -0,0 +1,7 @@
++import oqs
++
++
++def handshake():
++    kem = oqs.KeyEncapsulation("ML-KEM-768")
++    signer = oqs.Signature("ML-DSA-65")
++    return kem, signer
+diff --git a/qsearch/bench/corpus/python/auth/tokens.py b/qsearch/bench/corpus/python/auth/tokens.py
+new file mode 100644
+index 0000000..06e3b05
+--- /dev/null
++++ b/qsearch/bench/corpus/python/auth/tokens.py
+@@ -0,0 +1,24 @@
++import jwt
++from cryptography.hazmat.primitives.asymmetric import rsa, ec, ed25519
++from cryptography.hazmat.primitives import hashes
++
++KEY_BITS = 3072
++
++
++def make_keys():
++    signing = rsa.generate_private_key(public_exponent=65537, key_size=KEY_BITS)
++    exchange = ec.generate_private_key(ec.SECP384R1())
++    device = ed25519.Ed25519PrivateKey.generate()
++    return signing, exchange, device
++
++
++def issue(claims, key):
++    return jwt.encode(claims, key, algorithm="RS256")
++
++
++def fingerprint(data):
++    digest = hashes.Hash(hashes.SHA1())
++    digest.update(data)
++    return digest.finalize()
++
++# TODO: drop RSA once ML-DSA lands everywhere
+diff --git a/qsearch/bench/corpus/python/util/legacy.py b/qsearch/bench/corpus/python/util/legacy.py
+new file mode 100644
+index 0000000..3b5bfe3
+--- /dev/null
++++ b/qsearch/bench/corpus/python/util/legacy.py
+@@ -0,0 +1,21 @@
++import hashlib
++import logging
++from Crypto.Cipher import DES, ARC4
++
++log = logging.getLogger(__name__)
++
++
++def cache_key(path):
++    return hashlib.md5(path.encode()).hexdigest()
++
++
++def old_decrypt(key, blob):
++    return DES.new(key, DES.MODE_ECB).decrypt(blob)
++
++
++def stream(key, blob):
++    return ARC4.new(key).encrypt(blob)
++
++
++def warn():
++    log.info("RC4 support was removed in 2.0")
+diff --git a/qsearch/bench/expected.json b/qsearch/bench/expected.json
+new file mode 100644
+index 0000000..3c20105
+--- /dev/null
++++ b/qsearch/bench/expected.json
+@@ -0,0 +1,313 @@
++{
++  "note": "Ground truth for corpus/. Each finding names its file and a substring that occurs on exactly one line. Key files are generated by run_bench.py at run time, so no private key is ever committed. Classical fallbacks offered beside a hybrid (X25519 after X25519MLKEM768) count as real uses. 'acceptable' lists imports that may be reported but are not required.",
++  "findings": [
++    {
++      "file": "python/auth/tokens.py",
++      "match": "rsa.generate_private_key",
++      "family": "RSA"
++    },
++    {
++      "file": "python/auth/tokens.py",
++      "match": "ec.generate_private_key",
++      "family": "ECC",
++      "curve": "P-384"
++    },
++    {
++      "file": "python/auth/tokens.py",
++      "match": "Ed25519PrivateKey.generate",
++      "family": "ED25519"
++    },
++    {
++      "file": "python/auth/tokens.py",
++      "match": "algorithm=\"RS256\"",
++      "family": "RSA"
++    },
++    {
++      "file": "python/auth/tokens.py",
++      "match": "hashes.SHA1()",
++      "family": "SHA-1"
++    },
++    {
++      "file": "python/util/legacy.py",
++      "match": "hashlib.md5",
++      "family": "MD5"
++    },
++    {
++      "file": "python/util/legacy.py",
++      "match": "DES.new",
++      "family": "DES"
++    },
++    {
++      "file": "python/util/legacy.py",
++      "match": "ARC4.new",
++      "family": "RC4"
++    },
++    {
++      "file": "js/sign.js",
++      "match": "generateKeyPairSync('rsa'",
++      "family": "RSA"
++    },
++    {
++      "file": "js/sign.js",
++      "match": "generateKeyPairSync('ec'",
++      "family": "ECC",
++      "curve": "P-256"
++    },
++    {
++      "file": "js/sign.js",
++      "match": "algorithm: 'ES256'",
++      "family": "ECC",
++      "curve": "P-256"
++    },
++    {
++      "file": "js/sign.js",
++      "match": "createHash('md5')",
++      "family": "MD5"
++    },
++    {
++      "file": "js/sign.js",
++      "match": "createECDH('secp521r1')",
++      "family": "ECC",
++      "curve": "P-521"
++    },
++    {
++      "file": "go/keys.go",
++      "match": "rsa.GenerateKey",
++      "family": "RSA"
++    },
++    {
++      "file": "go/keys.go",
++      "match": "ecdsa.GenerateKey",
++      "family": "ECC",
++      "curve": "P-256"
++    },
++    {
++      "file": "go/keys.go",
++      "match": "ed25519.GenerateKey",
++      "family": "ED25519"
++    },
++    {
++      "file": "go/keys.go",
++      "match": "ecdh.X25519()",
++      "family": "X25519"
++    },
++    {
++      "file": "java/Crypto.java",
++      "match": "KeyPairGenerator.getInstance(\"RSA\")",
++      "family": "RSA"
++    },
++    {
++      "file": "java/Crypto.java",
++      "match": "SHA256withECDSA",
++      "family": "ECC"
++    },
++    {
++      "file": "java/Crypto.java",
++      "match": "DESede",
++      "family": "3DES"
++    },
++    {
++      "file": "java/Crypto.java",
++      "match": "getInstance(\"SHA-1\")",
++      "family": "SHA-1"
++    },
++    {
++      "file": "java/Crypto.java",
++      "match": "KeyAgreement.getInstance(\"ECDH\")",
++      "family": "ECC"
++    },
++    {
++      "file": "c/tls.c",
++      "match": "RSA_generate_key_ex",
++      "family": "RSA"
++    },
++    {
++      "file": "c/tls.c",
++      "match": "prime256v1",
++      "family": "ECC",
++      "curve": "P-256"
++    },
++    {
++      "file": "c/tls.c",
++      "match": "DH_generate_key",
++      "family": "DH"
++    },
++    {
++      "file": "c/tls.c",
++      "match": "EVP_des_ede3_cbc",
++      "family": "3DES"
++    },
++    {
++      "file": "pq/pqc.py",
++      "match": "ML-KEM-768",
++      "family": "ML-KEM"
++    },
++    {
++      "file": "pq/pqc.py",
++      "match": "ML-DSA-65",
++      "family": "ML-DSA"
++    },
++    {
++      "file": "config/nginx.conf",
++      "match": "X25519MLKEM768",
++      "family": "HYBRID"
++    },
++    {
++      "file": "config/nginx.conf",
++      "match": "ECDHE-RSA",
++      "family": "RSA"
++    },
++    {
++      "file": "config/nginx.conf",
++      "match": "ECDHE-RSA",
++      "family": "ECC"
++    },
++    {
++      "file": "config/sshd_config",
++      "match": "ssh_host_rsa_key",
++      "family": "RSA"
++    },
++    {
++      "file": "config/sshd_config",
++      "match": "ssh_host_ed25519_key",
++      "family": "ED25519"
++    },
++    {
++      "file": "config/sshd_config",
++      "match": "mlkem768x25519",
++      "family": "HYBRID"
++    },
++    {
++      "file": "config/nginx.conf",
++      "match": "X25519MLKEM768",
++      "family": "X25519"
++    },
++    {
++      "file": "config/sshd_config",
++      "match": "mlkem768x25519",
++      "family": "X25519"
++    }
++  ],
++  "decoys": [
++    {
++      "file": "python/auth/tokens.py",
++      "match": "TODO: drop RSA"
++    },
++    {
++      "file": "python/util/legacy.py",
++      "match": "RC4 support was removed"
++    },
++    {
++      "file": "js/sign.js",
++      "match": "dsaScore = 3"
++    },
++    {
++      "file": "docs/README.md",
++      "match": "We removed RSA"
++    },
++    {
++      "file": "docs/README.md",
++      "match": "Signing now uses ECDSA"
++    }
++  ],
++  "key_files": [
++    {
++      "file": "keys/rsa-pkcs8-private.pem",
++      "make": "openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out {out}",
++      "family": "RSA",
++      "bits": 2048
++    },
++    {
++      "file": "keys/rsa-pkcs1-private.pem",
++      "make": "openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out {tmp} && openssl pkey -in {tmp} -traditional -out {out}",
++      "family": "RSA",
++      "bits": 3072
++    },
++    {
++      "file": "keys/rsa-public.pem",
++      "make": "openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out {tmp} && openssl pkey -in {tmp} -pubout -out {out}",
++      "family": "RSA",
++      "bits": 4096
++    },
++    {
++      "file": "keys/rsa-pkcs1-public.pem",
++      "make": "openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out {tmp} && openssl rsa -in {tmp} -RSAPublicKey_out -out {out}",
++      "family": "RSA",
++      "bits": 2048
++    },
++    {
++      "file": "keys/ec-p384-private.pem",
++      "make": "openssl ecparam -name secp384r1 -genkey -noout -out {out}",
++      "family": "ECC",
++      "curve": "P-384"
++    },
++    {
++      "file": "keys/ec-p521-pkcs8.pem",
++      "make": "openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-521 -out {out}",
++      "family": "ECC",
++      "curve": "P-521"
++    },
++    {
++      "file": "keys/ec-p256-public.pem",
++      "make": "openssl ecparam -name prime256v1 -genkey -noout -out {tmp} && openssl ec -in {tmp} -pubout -out {out}",
++      "family": "ECC",
++      "curve": "P-256"
++    },
++    {
++      "file": "keys/ed25519-private.pem",
++      "make": "openssl genpkey -algorithm ED25519 -out {out}",
++      "family": "ED25519"
++    },
++    {
++      "file": "keys/dsa-private.pem",
++      "make": "openssl dsaparam -genkey -noout -out {out} 2048",
++      "family": "DSA",
++      "bits": 2048
++    },
++    {
++      "file": "keys/server-rsa3072.crt",
++      "make": "openssl req -x509 -newkey rsa:3072 -nodes -keyout {tmp} -out {out} -days 30 -subj /CN=bench",
++      "family": "RSA",
++      "bits": 3072
++    },
++    {
++      "file": "keys/server-p384.pem",
++      "make": "openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -keyout {tmp} -out {out} -days 30 -subj /CN=bench",
++      "family": "ECC",
++      "curve": "P-384"
++    },
++    {
++      "file": "keys/deploy_ed25519",
++      "make": "ssh-keygen -q -t ed25519 -N '' -C bench -f {out}",
++      "family": "ED25519"
++    },
++    {
++      "file": "keys/deploy_ed25519.pub",
++      "make": null,
++      "family": "ED25519"
++    },
++    {
++      "file": "keys/deploy_rsa.pub",
++      "make": "ssh-keygen -q -t rsa -b 3072 -N '' -C bench -f {stem} && rm {stem}",
++      "family": "RSA",
++      "bits": 3072
++    }
++  ],
++  "acceptable": [
++    {
++      "file": "python/auth/tokens.py",
++      "match": "from cryptography.hazmat.primitives.asymmetric import",
++      "note": "import of the ed25519 module"
++    },
++    {
++      "file": "python/util/legacy.py",
++      "match": "from Crypto.Cipher import",
++      "note": "import of ARC4"
++    },
++    {
++      "file": "go/keys.go",
++      "match": "\"crypto/ed25519\"",
++      "note": "import of crypto/ed25519"
++    }
++  ]
++}
+\ No newline at end of file
+diff --git a/qsearch/bench/run_bench.py b/qsearch/bench/run_bench.py
+new file mode 100644
+index 0000000..e43b067
+--- /dev/null
++++ b/qsearch/bench/run_bench.py
+@@ -0,0 +1,172 @@
++#!/usr/bin/env python3
++"""qSearch accuracy benchmark: scans bench/corpus plus generated key files and
++compares the findings with expected.json.
++
++Usage: python3 bench/run_bench.py [path/to/qsearch] [--repo DIR --truth FILE]
++
++Reports recall (expected uses found), decoys flagged, findings on lines the
++answer key does not mention, and curve and key-size accuracy. Exit code is 1
++when recall is below 100% or any decoy is flagged at medium or high confidence.
++"""
++import json
++import os
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++
++
++def family(alg):
++    a = alg.upper()
++    if "X25519MLKEM768" in a or "MLKEM768X25519" in a:
++        return "HYBRID"
++    if a.startswith("ML-KEM") or "KYBER" in a:
++        return "ML-KEM"
++    if a.startswith("ML-DSA") or "DILITHIUM" in a:
++        return "ML-DSA"
++    if a.startswith("RSA/EC"):
++        return "RSA/EC"
++    if a.startswith("RSA"):
++        return "RSA"
++    if a.startswith(("ECDSA", "ECDH", "EC ")):
++        return "ECC"
++    if a.startswith(("ED25519", "EDDSA")):
++        return "ED25519"
++    if a.startswith("X25519"):
++        return "X25519"
++    for name in ("3DES", "DES", "RC4", "MD5", "SHA-1", "DSA", "DH"):
++        if a == name or a.startswith(name + " ") or a.startswith(name + "-"):
++            return name
++    return None
++
++
++def compatible(found, expected):
++    return found == expected or (found == "RSA/EC" and expected in ("RSA", "ECC"))
++
++
++def curve_of(alg):
++    m = re.search(r"P-(256|384|521)", alg)
++    return "P-" + m.group(1) if m else None
++
++
++def bits_of(alg):
++    m = re.search(r"-(\d{3,5})\b", alg)
++    return int(m.group(1)) if m else None
++
++
++def line_of(root, file, match):
++    with open(os.path.join(root, file)) as f:
++        lines = [i + 1 for i, l in enumerate(f) if match in l]
++    if len(lines) != 1:
++        raise SystemExit(f"answer key error: {match!r} occurs {len(lines)} times in {file}")
++    return lines[0]
++
++
++def make_keys(root, key_files):
++    os.makedirs(os.path.join(root, "keys"), exist_ok=True)
++    tmp = os.path.join(root, "keys", ".tmp")
++    for k in key_files:
++        if not k["make"]:
++            continue
++        out = os.path.join(root, k["file"])
++        stem = out[: -len(".pub")] if out.endswith(".pub") else out
++        cmd = k["make"].format(out=out, tmp=tmp, stem=stem)
++        subprocess.run(cmd, shell=True, check=True, capture_output=True)
++    if os.path.exists(tmp):
++        os.remove(tmp)
++
++
++def rel(path, root):
++    p = path.replace("\\", "/")
++    for prefix in (root.rstrip("/") + "/", "./"):
++        if p.startswith(prefix):
++            p = p[len(prefix):]
++    return p
++
++
++def main():
++    args = sys.argv[1:]
++    qsearch = args[0] if args else os.path.join(HERE, "..", "target", "release", "qsearch")
++    truth = json.load(open(os.path.join(HERE, "expected.json")))
++    work = tempfile.mkdtemp(prefix="qsearch-bench-")
++    try:
++        root = os.path.join(work, "corpus")
++        shutil.copytree(os.path.join(HERE, "corpus"), root)
++        make_keys(root, truth["key_files"])
++        out = os.path.join(work, "out")
++        subprocess.run([qsearch, "scan", root, "--out", out, "--quiet"], check=True)
++        doc = json.load(open(os.path.join(out, "findings.json")))
++    finally:
++        pass
++
++    findings = []
++    for f in doc["findings"]:
++        ev = f["source_of_evidence"]
++        m = re.match(r"^(.*):(\d+)$", ev)
++        findings.append({
++            "file": rel(m.group(1) if m else f["asset"], root),
++            "line": int(m.group(2)) if m else None,
++            "family": family(f["algorithm"]),
++            "alg": f["algorithm"],
++            "confidence": f["confidence"],
++        })
++
++    expected = [dict(e, line=line_of(root, e["file"], e["match"])) for e in truth["findings"]]
++    expected += [dict(k, line=None) for k in truth["key_files"]]
++    used = set()
++    missed, curve_wrong, bits_wrong = [], [], []
++    for e in expected:
++        hit = None
++        for i, f in enumerate(findings):
++            if f["file"] == e["file"] and (e["line"] is None or f["line"] == e["line"]) and f["family"] and compatible(f["family"], e["family"]):
++                hit = i
++                if "curve" not in e or curve_of(f["alg"]) == e["curve"]:
++                    break
++        if hit is None:
++            missed.append(e)
++            continue
++        used.add(hit)
++        f = findings[hit]
++        if "curve" in e and curve_of(f["alg"]) != e["curve"]:
++            curve_wrong.append((e, f["alg"]))
++        if "bits" in e and bits_of(f["alg"]) != e["bits"]:
++            bits_wrong.append((e, f["alg"]))
++        # Further findings on the same line for the same expected family count as covered.
++        for j, g in enumerate(findings):
++            if g["file"] == f["file"] and g["line"] == f["line"] and g["family"] == f["family"]:
++                used.add(j)
++
++    decoy_lines = {(d["file"], line_of(root, d["file"], d["match"])) for d in truth["decoys"]}
++    flagged, demoted = [], []
++    for f in findings:
++        if (f["file"], f["line"]) in decoy_lines and f["family"]:
++            (demoted if f["confidence"] == "low" else flagged).append(f)
++    acceptable = {(a["file"], line_of(root, a["file"], a["match"])) for a in truth.get("acceptable", [])}
++    extra = [f for i, f in enumerate(findings)
++             if i not in used and f["family"] and (f["file"], f["line"]) not in decoy_lines | acceptable]
++
++    total = len(expected)
++    print(f"qSearch {doc.get('tool_version')}: {len(findings)} findings in {doc['files_scanned']} files")
++    print(f"Recall: {total - len(missed)}/{total} expected uses found ({100 * (total - len(missed)) / total:.0f}%)")
++    print(f"Decoys flagged: {len(flagged)} (demoted to low confidence: {len(demoted)})")
++    print(f"Curve wrong or missing: {len(curve_wrong)}; key size wrong or missing: {len(bits_wrong)}")
++    print(f"Findings not in the answer key: {len(extra)}")
++    for e in missed:
++        print(f"  MISSED   {e['file']}{':' + str(e['line']) if e['line'] else ''}  {e['family']}  {e.get('match', '')}")
++    for f in flagged:
++        print(f"  DECOY    {f['file']}:{f['line']}  {f['alg']}")
++    for e, alg in curve_wrong:
++        print(f"  CURVE    {e['file']}  expected {e['curve']}, got {alg}")
++    for e, alg in bits_wrong:
++        print(f"  BITS     {e['file']}  expected {e['bits']}, got {alg}")
++    for f in extra:
++        print(f"  EXTRA    {f['file']}:{f['line']}  {f['alg']}")
++    shutil.rmtree(work, ignore_errors=True)
++    sys.exit(1 if missed or flagged else 0)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/qsearch/src/keys.rs b/qsearch/src/keys.rs
+new file mode 100644
+index 0000000..969d90d
+--- /dev/null
++++ b/qsearch/src/keys.rs
+@@ -0,0 +1,533 @@
++// Key and certificate collector (spec 4.1): PEM certificates, private and
++// public keys (PKCS#8, PKCS#1, SEC1, DSA, SPKI) and OpenSSH keys, identified
++// by parsing their structure rather than by pattern. Reports algorithm,
++// curve and key size. Key material itself is never copied into a finding.
++//
++// Input is untrusted: every length read from it is checked against the bytes
++// present, and parsing returns None instead of panicking.
++
++use crate::sha256;
++
++#[derive(Clone, Copy, PartialEq, Debug)]
++pub enum Kind {
++    Certificate,
++    PrivateKey,
++    PublicKey,
++}
++
++pub struct KeyFinding {
++    /// 1-based line where the key or certificate starts.
++    pub line: usize,
++    /// For example "RSA-3072", "ECDSA/ECDH P-384", "Ed25519" or "ML-DSA-65".
++    pub algorithm: String,
++    pub kind: Kind,
++    /// SHA-256 of the DER certificate, hex; certificates only.
++    pub fingerprint: Option<String>,
++    /// Format, for the finding's detail text.
++    pub format: &'static str,
++}
++
++pub fn is_post_quantum(algorithm: &str) -> bool {
++    algorithm.starts_with("ML-") || algorithm.starts_with("SLH-")
++}
++
++/// Every key and certificate in a text file.
++pub fn collect(text: &str) -> Vec<KeyFinding> {
++    let mut out = Vec::new();
++    if text.contains("-----BEGIN ") {
++        pem_blocks(text, &mut out);
++    }
++    if SSH_TYPES.iter().any(|(t, _)| text.contains(t)) {
++        ssh_public_lines(text, &mut out);
++    }
++    out
++}
++
++// ---------- base64 ----------
++
++pub fn b64_decode(input: &str) -> Option<Vec<u8>> {
++    let val = |c: u8| -> Option<u8> {
++        match c {
++            b'A'..=b'Z' => Some(c - b'A'),
++            b'a'..=b'z' => Some(c - b'a' + 26),
++            b'0'..=b'9' => Some(c - b'0' + 52),
++            b'+' => Some(62),
++            b'/' => Some(63),
++            _ => None,
++        }
++    };
++    let mut out = Vec::new();
++    let mut buf: u32 = 0;
++    let mut bits = 0;
++    for &c in input.as_bytes() {
++        if matches!(c, b'=' | b'\n' | b'\r' | b' ' | b'\t') {
++            continue;
++        }
++        buf = ((buf << 6) | u32::from(val(c)?)) & 0x00ff_ffff;
++        bits += 6;
++        if bits >= 8 {
++            bits -= 8;
++            out.push(((buf >> bits) & 0xFF) as u8);
++        }
++    }
++    Some(out)
++}
++
++// ---------- DER ----------
++
++type Node = (u8, usize, usize); // tag, content start, content end
++
++const SEQUENCE: u8 = 0x30;
++const INTEGER: u8 = 0x02;
++const BIT_STRING: u8 = 0x03;
++const OCTET_STRING: u8 = 0x04;
++const OID: u8 = 0x06;
++
++fn tlv(b: &[u8], pos: usize) -> Option<Node> {
++    let tag = *b.get(pos)?;
++    if tag & 0x1f == 0x1f {
++        return None; // multi-byte tags are not used by these formats
++    }
++    let first = *b.get(pos + 1)? as usize;
++    let (len, header) = if first < 0x80 {
++        (first, 2)
++    } else {
++        let n = first & 0x7f;
++        if n == 0 || n > 4 {
++            return None;
++        }
++        let mut len = 0usize;
++        for i in 0..n {
++            len = len.checked_mul(256)?.checked_add(*b.get(pos + 2 + i)? as usize)?;
++        }
++        (len, 2 + n)
++    };
++    let start = pos.checked_add(header)?;
++    let end = start.checked_add(len)?;
++    if end > b.len() {
++        return None;
++    }
++    Some((tag, start, end))
++}
++
++/// The elements inside a constructed node, which must fill it exactly.
++fn children(b: &[u8], node: Node, tag: u8) -> Option<Vec<Node>> {
++    if node.0 != tag {
++        return None;
++    }
++    let inner = &b[..node.2];
++    let mut out = Vec::new();
++    let mut pos = node.1;
++    while pos < node.2 {
++        let child = tlv(inner, pos)?;
++        pos = child.2;
++        out.push(child);
++    }
++    Some(out)
++}
++
++fn root(b: &[u8]) -> Option<Node> {
++    let node = tlv(b, 0)?;
++    if node.2 == b.len() { Some(node) } else { None }
++}
++
++fn content(b: &[u8], node: Node, tag: u8) -> Option<&[u8]> {
++    if node.0 == tag { Some(&b[node.1..node.2]) } else { None }
++}
++
++/// Size of an unsigned big-endian number, in bits.
++fn bit_length(n: &[u8]) -> usize {
++    match n.iter().position(|&x| x != 0) {
++        Some(i) => (n.len() - i - 1) * 8 + (8 - n[i].leading_zeros() as usize),
++        None => 0,
++    }
++}
++
++const NIST_SIG: &[u8] = &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03];
++const NIST_KEM: &[u8] = &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x04];
++
++#[derive(Clone, Copy, PartialEq)]
++enum Alg {
++    Rsa,
++    Ec,
++    Dsa,
++    Named(&'static str),
++}
++
++fn algorithm(oid: &[u8]) -> Option<Alg> {
++    Some(match oid {
++        [0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01] => Alg::Rsa,
++        [0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0a] => Alg::Rsa, // RSASSA-PSS
++        [0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01] => Alg::Ec,
++        [0x2a, 0x86, 0x48, 0xce, 0x38, 0x04, 0x01] => Alg::Dsa,
++        [0x2b, 0x65, 0x6e] => Alg::Named("X25519"),
++        [0x2b, 0x65, 0x6f] => Alg::Named("X448"),
++        [0x2b, 0x65, 0x70] => Alg::Named("Ed25519"),
++        [0x2b, 0x65, 0x71] => Alg::Named("Ed448"),
++        _ if oid.len() == 9 && oid.starts_with(NIST_SIG) => match oid[8] {
++            0x11 => Alg::Named("ML-DSA-44"),
++            0x12 => Alg::Named("ML-DSA-65"),
++            0x13 => Alg::Named("ML-DSA-87"),
++            0x14..=0x1f => Alg::Named("SLH-DSA"),
++            _ => return None,
++        },
++        _ if oid.len() == 9 && oid.starts_with(NIST_KEM) => match oid[8] {
++            0x01 => Alg::Named("ML-KEM-512"),
++            0x02 => Alg::Named("ML-KEM-768"),
++            0x03 => Alg::Named("ML-KEM-1024"),
++            _ => return None,
++        },
++        _ => return None,
++    })
++}
++
++fn curve(oid: &[u8]) -> Option<&'static str> {
++    Some(match oid {
++        [0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07] => "P-256",
++        [0x2b, 0x81, 0x04, 0x00, 0x22] => "P-384",
++        [0x2b, 0x81, 0x04, 0x00, 0x23] => "P-521",
++        [0x2b, 0x81, 0x04, 0x00, 0x0a] => "secp256k1",
++        _ => return None,
++    })
++}
++
++fn rsa_name(bits: Option<usize>) -> String {
++    match bits {
++        Some(n) if n > 0 => format!("RSA-{}", n),
++        _ => "RSA".to_string(),
++    }
++}
++
++fn ec_name(curve: Option<&str>) -> String {
++    match curve {
++        Some(c) => format!("ECDSA/ECDH {}", c),
++        None => "EC (ECDSA/ECDH)".to_string(),
++    }
++}
++
++fn dsa_name(bits: Option<usize>) -> String {
++    match bits {
++        Some(n) if n > 0 => format!("DSA-{}", n),
++        _ => "DSA".to_string(),
++    }
++}
++
++/// AlgorithmIdentifier: the algorithm and, for EC and DSA, what its
++/// parameters say (curve name or prime size).
++fn algorithm_id(b: &[u8], node: Node) -> Option<(Alg, Option<&'static str>, Option<usize>)> {
++    let parts = children(b, node, SEQUENCE)?;
++    let alg = algorithm(content(b, *parts.first()?, OID)?)?;
++    let params = parts.get(1).copied();
++    let curve_name = match (alg, params) {
++        (Alg::Ec, Some(p)) => content(b, p, OID).and_then(curve),
++        _ => None,
++    };
++    let dsa_bits = match (alg, params) {
++        (Alg::Dsa, Some(p)) => children(b, p, SEQUENCE)
++            .and_then(|v| v.first().copied())
++            .and_then(|n| content(b, n, INTEGER))
++            .map(bit_length),
++        _ => None,
++    };
++    Some((alg, curve_name, dsa_bits))
++}
++
++/// SubjectPublicKeyInfo, as in certificates and "PUBLIC KEY" blocks.
++fn spki(b: &[u8], node: Node) -> Option<String> {
++    let parts = children(b, node, SEQUENCE)?;
++    let (alg, curve_name, dsa_bits) = algorithm_id(b, *parts.first()?)?;
++    Some(match alg {
++        Alg::Rsa => {
++            // BIT STRING: one unused-bits byte, then SEQUENCE { modulus, exponent }.
++            let key = *parts.get(1)?;
++            let inner = content(b, key, BIT_STRING)?.get(1..)?;
++            rsa_name(rsa_public(inner))
++        }
++        Alg::Ec => ec_name(curve_name),
++        Alg::Dsa => dsa_name(dsa_bits),
++        Alg::Named(n) => n.to_string(),
++    })
++}
++
++/// PKCS#1 RSAPublicKey: SEQUENCE { modulus, publicExponent }.
++fn rsa_public(der: &[u8]) -> Option<usize> {
++    let parts = children(der, root(der)?, SEQUENCE)?;
++    Some(bit_length(content(der, *parts.first()?, INTEGER)?))
++}
++
++/// PKCS#1 RSAPrivateKey: SEQUENCE { version, modulus, ... }.
++fn rsa_private(der: &[u8]) -> Option<usize> {
++    let parts = children(der, root(der)?, SEQUENCE)?;
++    Some(bit_length(content(der, *parts.get(1)?, INTEGER)?))
++}
++
++/// SEC1 ECPrivateKey: SEQUENCE { version, key, [0] curve, [1] public key }.
++fn ec_private_curve(der: &[u8]) -> Option<&'static str> {
++    let parts = children(der, root(der)?, SEQUENCE)?;
++    let params = parts.iter().find(|n| n.0 == 0xa0)?;
++    let oid = tlv(&der[..params.2], params.1)?;
++    curve(content(der, oid, OID)?)
++}
++
++/// PKCS#8 PrivateKeyInfo: SEQUENCE { version, AlgorithmIdentifier, OCTET STRING key }.
++fn pkcs8(der: &[u8]) -> Option<String> {
++    let parts = children(der, root(der)?, SEQUENCE)?;
++    let (alg, curve_name, dsa_bits) = algorithm_id(der, *parts.get(1)?)?;
++    let key = content(der, *parts.get(2)?, OCTET_STRING)?;
++    Some(match alg {
++        Alg::Rsa => rsa_name(rsa_private(key)),
++        Alg::Ec => ec_name(curve_name.or_else(|| ec_private_curve(key))),
++        Alg::Dsa => dsa_name(dsa_bits),
++        Alg::Named(n) => n.to_string(),
++    })
++}
++
++/// "DSA PRIVATE KEY": SEQUENCE { version, p, q, g, y, x }.
++fn dsa_private(der: &[u8]) -> Option<String> {
++    let parts = children(der, root(der)?, SEQUENCE)?;
++    Some(dsa_name(Some(bit_length(content(der, *parts.get(1)?, INTEGER)?))))
++}
++
++/// X.509 certificate: the key in tbsCertificate's SubjectPublicKeyInfo.
++fn certificate(der: &[u8]) -> Option<String> {
++    let cert = children(der, root(der)?, SEQUENCE)?;
++    let tbs = children(der, *cert.first()?, SEQUENCE)?;
++    // Fields: [0] version (optional), serial, signature, issuer, validity, subject, spki.
++    let first = if tbs.first()?.0 == 0xa0 { 1 } else { 0 };
++    spki(der, *tbs.get(first + 5)?)
++}
++
++/// Fallback for certificates the structured parser cannot read: look for a
++/// known public key algorithm identifier anywhere in the DER.
++fn certificate_by_oid(der: &[u8]) -> Option<String> {
++    const OIDS: &[(&[u8], &str)] = &[
++        (&[0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01], "RSA"),
++        (&[0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01], "EC (ECDSA/ECDH)"),
++        (&[0x06, 0x03, 0x2b, 0x65, 0x70], "Ed25519"),
++        (&[0x06, 0x03, 0x2b, 0x65, 0x6e], "X25519"),
++    ];
++    let names: Vec<&str> = OIDS
++        .iter()
++        .filter(|(oid, _)| der.windows(oid.len()).any(|w| w == *oid))
++        .map(|(_, n)| *n)
++        .collect();
++    if names.is_empty() { None } else { Some(names.join(" + ")) }
++}
++
++// ---------- OpenSSH ----------
++
++const SSH_TYPES: &[(&str, &str)] = &[
++    ("ssh-rsa", "RSA"),
++    ("ssh-dss", "DSA"),
++    ("ssh-ed25519", "Ed25519"),
++    ("ssh-ed448", "Ed448"),
++    ("ecdsa-sha2-nistp256", "ECDSA/ECDH P-256"),
++    ("ecdsa-sha2-nistp384", "ECDSA/ECDH P-384"),
++    ("ecdsa-sha2-nistp521", "ECDSA/ECDH P-521"),
++    ("sk-ssh-ed25519@openssh.com", "Ed25519"),
++    ("sk-ecdsa-sha2-nistp256@openssh.com", "ECDSA/ECDH P-256"),
++];
++
++/// Reads SSH wire-format fields: uint32 length, then that many bytes.
++struct SshReader<'a> {
++    b: &'a [u8],
++    pos: usize,
++}
++
++impl<'a> SshReader<'a> {
++    fn u32(&mut self) -> Option<usize> {
++        let bytes = self.b.get(self.pos..self.pos.checked_add(4)?)?;
++        self.pos += 4;
++        Some(u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) as usize)
++    }
++    fn string(&mut self) -> Option<&'a [u8]> {
++        let len = self.u32()?;
++        let end = self.pos.checked_add(len)?;
++        let s = self.b.get(self.pos..end)?;
++        self.pos = end;
++        Some(s)
++    }
++}
++
++/// An SSH public key blob: its type, and the RSA or DSA size.
++fn ssh_blob(blob: &[u8]) -> Option<String> {
++    let mut r = SshReader { b: blob, pos: 0 };
++    let kind = std::str::from_utf8(r.string()?).ok()?;
++    let name = SSH_TYPES.iter().find(|(t, _)| *t == kind)?.1;
++    Some(match name {
++        "RSA" => {
++            let _exponent = r.string()?;
++            rsa_name(Some(bit_length(r.string()?)))
++        }
++        "DSA" => dsa_name(Some(bit_length(r.string()?))),
++        n => n.to_string(),
++    })
++}
++
++/// "OPENSSH PRIVATE KEY": the algorithm comes from the public key stored in
++/// the clear before the (possibly encrypted) private part.
++fn openssh_private(der: &[u8]) -> Option<String> {
++    const MAGIC: &[u8] = b"openssh-key-v1\0";
++    let rest = der.strip_prefix(MAGIC)?;
++    let mut r = SshReader { b: rest, pos: 0 };
++    r.string()?; // cipher
++    r.string()?; // kdf
++    r.string()?; // kdf options
++    if r.u32()? == 0 {
++        return None;
++    }
++    ssh_blob(r.string()?)
++}
++
++/// Lines such as "ssh-ed25519 AAAA... comment" in .pub, authorized_keys and
++/// known_hosts files. The type must match the type inside the key data.
++fn ssh_public_lines(text: &str, out: &mut Vec<KeyFinding>) {
++    for (i, line) in text.lines().enumerate() {
++        let words: Vec<&str> = line.split_whitespace().collect();
++        for (w, word) in words.iter().enumerate() {
++            if !SSH_TYPES.iter().any(|(t, _)| t == word) {
++                continue;
++            }
++            let blob = match words.get(w + 1).and_then(|d| b64_decode(d)) {
++                Some(b) => b,
++                None => continue,
++            };
++            let mut r = SshReader { b: &blob, pos: 0 };
++            if r.string() != Some(word.as_bytes()) {
++                continue;
++            }
++            if let Some(algorithm) = ssh_blob(&blob) {
++                out.push(KeyFinding {
++                    line: i + 1,
++                    algorithm,
++                    kind: Kind::PublicKey,
++                    fingerprint: None,
++                    format: "OpenSSH public key",
++                });
++                break;
++            }
++        }
++    }
++}
++
++// ---------- PEM ----------
++
++fn pem_blocks(text: &str, out: &mut Vec<KeyFinding>) {
++    let mut search = 0;
++    while let Some(found) = text[search..].find("-----BEGIN ") {
++        let begin = search + found;
++        let label_start = begin + "-----BEGIN ".len();
++        let label_end = match text[label_start..].find("-----") {
++            Some(e) => label_start + e,
++            None => return,
++        };
++        let label = &text[label_start..label_end];
++        let body_start = label_end + 5;
++        let end_marker = format!("-----END {}-----", label);
++        let body_end = match text[body_start..].find(&end_marker) {
++            Some(e) => body_start + e,
++            None => {
++                search = body_start;
++                continue;
++            }
++        };
++        search = body_end + end_marker.len();
++        let body = &text[body_start..body_end];
++        let line = text[..begin].matches('\n').count() + 1;
++        if let Some(found) = pem_block(label, body, line) {
++            out.push(found);
++        }
++    }
++}
++
++fn pem_block(label: &str, body: &str, line: usize) -> Option<KeyFinding> {
++    let make = |algorithm: String, kind: Kind, format: &'static str| KeyFinding {
++        line,
++        algorithm,
++        kind,
++        fingerprint: None,
++        format,
++    };
++    // Traditional encrypted keys carry headers and cannot be decoded, but
++    // their label still names the algorithm.
++    if body.contains("Proc-Type:") {
++        let algorithm = match label {
++            "RSA PRIVATE KEY" => "RSA",
++            "EC PRIVATE KEY" => "EC (ECDSA/ECDH)",
++            "DSA PRIVATE KEY" => "DSA",
++            _ => return None,
++        };
++        return Some(make(algorithm.to_string(), Kind::PrivateKey, "encrypted PEM private key"));
++    }
++    let der = b64_decode(body)?;
++    Some(match label {
++        "CERTIFICATE" => {
++            let algorithm = certificate(&der)
++                .or_else(|| certificate_by_oid(&der))
++                .unwrap_or_else(|| "X.509 certificate (unrecognized key type)".to_string());
++            let mut sha = sha256::Sha256::new();
++            sha.update(&der);
++            KeyFinding {
++                fingerprint: Some(sha256::hex(&sha.finalize())),
++                ..make(algorithm, Kind::Certificate, "PEM certificate")
++            }
++        }
++        "PRIVATE KEY" => make(pkcs8(&der)?, Kind::PrivateKey, "PKCS#8 private key"),
++        "ENCRYPTED PRIVATE KEY" => make(
++            "Private key (encrypted, algorithm not readable)".to_string(),
++            Kind::PrivateKey,
++            "encrypted PKCS#8 private key",
++        ),
++        "RSA PRIVATE KEY" => make(rsa_name(rsa_private(&der)), Kind::PrivateKey, "PKCS#1 RSA private key"),
++        "EC PRIVATE KEY" => make(ec_name(ec_private_curve(&der)), Kind::PrivateKey, "SEC1 EC private key"),
++        "DSA PRIVATE KEY" => make(dsa_private(&der)?, Kind::PrivateKey, "DSA private key"),
++        "OPENSSH PRIVATE KEY" => make(openssh_private(&der)?, Kind::PrivateKey, "OpenSSH private key"),
++        "PUBLIC KEY" => make(spki(&der, root(&der)?)?, Kind::PublicKey, "SPKI public key"),
++        "RSA PUBLIC KEY" => make(rsa_name(rsa_public(&der)), Kind::PublicKey, "PKCS#1 RSA public key"),
++        _ => return None,
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn bit_length_ignores_leading_zeros() {
++        assert_eq!(bit_length(&[0x00, 0x80, 0x00]), 16);
++        assert_eq!(bit_length(&[0x01]), 1);
++        assert_eq!(bit_length(&[0x00]), 0);
++    }
++
++    #[test]
++    fn malformed_input_never_panics() {
++        let samples: [&[u8]; 6] = [
++            &[],
++            &[0x30],
++            &[0x30, 0x84, 0xff, 0xff, 0xff, 0xff],
++            &[0x30, 0x03, 0x02, 0x05, 0x00],
++            &[0x1f, 0x00],
++            b"openssh-key-v1\0\xff\xff\xff\xff",
++        ];
++        for s in samples {
++            let _ = certificate(s);
++            let _ = pkcs8(s);
++            let _ = rsa_private(s);
++            let _ = rsa_public(s);
++            let _ = ec_private_curve(s);
++            let _ = dsa_private(s);
++            let _ = openssh_private(s);
++            let _ = ssh_blob(s);
++        }
++    }
++
++    #[test]
++    fn ssh_line_type_must_match_key_data() {
++        // "ssh-rsa" followed by an Ed25519 key blob is not reported.
++        let blob = b64_decode("AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl").unwrap();
++        assert_eq!(ssh_blob(&blob).as_deref(), Some("Ed25519"));
++        let mut out = Vec::new();
++        ssh_public_lines("ssh-rsa AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl x", &mut out);
++        assert!(out.is_empty());
++    }
++}
+diff --git a/qsearch/src/main.rs b/qsearch/src/main.rs
+index 1e4f43d..ed95a77 100644
+--- a/qsearch/src/main.rs
++++ b/qsearch/src/main.rs
+@@ -3,19 +3,20 @@
+ // classification, CBOM generation, risk prioritization and reporting.
+ // Fully offline; runs outside the FIPS boundary; std-only build.
+ mod json;
++mod keys;
+ mod patterns;
+ mod sha256;
+ mod system;
+ mod workbook;
+ 
+ use json::J;
+-use patterns::{PATTERNS, SOURCE_EXTS};
++use patterns::{comment_start, comment_style, in_test_name, matches, message_spans, supersedes, Comments, Docstrings, PATTERNS, SOURCE_EXTS, SOURCE_NAMES};
+ use std::collections::BTreeMap;
+ use std::fs;
+ use std::path::{Path, PathBuf};
+ use std::time::{SystemTime, UNIX_EPOCH};
+ 
+-const VERSION: &str = "1.3.0";
++const VERSION: &str = "1.5.0";
+ const MAX_FILE_BYTES: u64 = 4 * 1024 * 1024;
+ 
+ #[derive(Default)]
+@@ -366,134 +367,192 @@ fn scan_file(path: &Path, findings: &mut Vec<Finding>, stats: &mut Stats) {
+         }
+     };
+     stats.files_scanned += 1;
++    let observed = mtime(path);
++    let name = path
++        .file_name()
++        .map(|n| n.to_string_lossy().to_string())
++        .unwrap_or_default();
+ 
+-    // Certificate collector: any text file containing PEM blocks.
+-    if text.contains("-----BEGIN CERTIFICATE-----") {
+-        scan_pem_certs(path, &text, findings);
++    // Key and certificate collector: any text file, identified by structure.
++    for k in keys::collect(&text) {
++        findings.push(key_finding(path, &k, observed));
+     }
+ 
+-    if !SOURCE_EXTS.contains(&ext.as_str()) && !matches!(ext.as_str(), "pem" | "crt" | "cer") {
++    if !SOURCE_EXTS.contains(&ext.as_str()) && !SOURCE_NAMES.contains(&name.as_str()) {
+         return;
+     }
+ 
+-    let observed = mtime(path);
+-    for (lineno, line) in text.lines().enumerate() {
+-        for p in PATTERNS {
+-            if line.contains(p.needle) {
+-                findings.push(Finding {
+-                    asset: path.display().to_string(),
+-                    algorithm: p.algorithm.to_string(),
+-                    service: p.service.to_string(),
+-                    classification: p.classification.to_string(),
+-                    risk: p.risk.to_string(),
+-                    evidence: format!("{}:{}", path.display(), lineno + 1),
+-                    detail: format!(
+-                        "pattern \"{}\": {}",
+-                        p.needle,
+-                        line.trim().chars().take(160).collect::<String>()
+-                    ),
+-                    provenance: "statically detected".to_string(),
+-                    confidence: "medium".to_string(),
+-                    last_observed: observed,
+-                });
+-            }
+-        }
++    // Only patterns whose needle occurs somewhere in the file are tried on
++    // each line. ASCII lower-casing keeps byte offsets and line breaks.
++    let lower_text = text.to_ascii_lowercase();
++    let candidates: Vec<&patterns::Pattern> = PATTERNS
++        .iter()
++        .filter(|p| if p.any_case { lower_text.contains(p.needle) } else { text.contains(p.needle) })
++        .collect();
++    if candidates.is_empty() {
++        return;
+     }
+-}
+ 
+-fn b64_decode(input: &str) -> Option<Vec<u8>> {
+-    let val = |c: u8| -> Option<u8> {
+-        match c {
+-            b'A'..=b'Z' => Some(c - b'A'),
+-            b'a'..=b'z' => Some(c - b'a' + 26),
+-            b'0'..=b'9' => Some(c - b'0' + 52),
+-            b'+' => Some(62),
+-            b'/' => Some(63),
+-            _ => None,
+-        }
+-    };
+-    let mut out = Vec::new();
+-    let mut buf: u32 = 0;
+-    let mut bits = 0;
+-    for &c in input.as_bytes() {
+-        if c == b'=' || c == b'\n' || c == b'\r' || c == b' ' {
+-            continue;
++    let style = comment_style(&ext, &name);
++    // A call left open at the end of a line, as in
++    //   ECDsa.Create(
++    //       ECCurve.NamedCurves.nistP256);
++    // continues on the next: the findings it made there, so the next line can
++    // report the same use once.
++    let mut open_call: Vec<usize> = Vec::new();
++    let python = ext == "py" || ext == "pyi";
++    let mut docstrings = Docstrings::default();
++    for (lineno, (line, lower)) in text.lines().zip(lower_text.lines()).enumerate() {
++        let comment = comment_start(line, style);
++        // A Python docstring is documentation, like a comment.
++        let docstring = python && docstrings.line(line);
++        let carried = std::mem::take(&mut open_call);
++        // One finding per algorithm per line; a match in code outranks one
++        // in a comment on the same line.
++        let mut hits: Vec<(&patterns::Pattern, bool)> = Vec::new();
++        // Text of messages in strings ("[RSA-2048 DISPATCH] Verified") is a
++        // mention, like a comment, not a use.
++        let messages = message_spans(line, comment.unwrap_or(line.len()));
++        let in_message = |i: usize| messages.iter().any(|&(s, e)| i >= s && i < e);
++        // Why a match is a mention and not a use, by algorithm.
++        let mut mention: Vec<(&str, &str)> = Vec::new();
++        for &p in &candidates {
++            let at = matches(p, line, lower);
++            if at.is_empty() {
++                continue;
++            }
++            // In code: not in a comment, docstring or message, and not only
++            // part of a test's name (TestEd25519Verify).
++            let in_code = !docstring
++                && at.iter().any(|&i| comment.map_or(true, |c| i < c) && !in_message(i) && !in_test_name(line, i, p.needle.len()));
++            if !in_code {
++                let why = if docstring || at.iter().any(|&i| comment.map_or(false, |c| i >= c)) {
++                    "comment or documentation"
++                } else if at.iter().any(|&i| in_message(i)) {
++                    "text in a message"
++                } else {
++                    "name of a test"
++                };
++                mention.push((p.algorithm, why));
++            }
++            match hits.iter_mut().find(|(h, _)| h.algorithm == p.algorithm) {
++                Some(hit) => hit.1 |= in_code,
++                None => hits.push((p, in_code)),
++            }
+         }
+-        buf = (buf << 6) | u32::from(val(c)?);
+-        bits += 6;
+-        if bits >= 8 {
+-            bits -= 8;
+-            out.push(((buf >> bits) & 0xFF) as u8);
++        // Drop a match that another match on the line already reports. A match
++        // in code is only ever replaced by one that is also in code, so a
++        // call is never hidden behind a comment on the same line.
++        let mut service: Vec<&str> = hits.iter().map(|(h, _)| h.service).collect();
++        let mut keep = vec![true; hits.len()];
++        for (i, (h, in_code)) in hits.iter().enumerate() {
++            let by = (0..hits.len()).find(|&j| supersedes(hits[j].0.algorithm, h.algorithm) && (hits[j].1 || !in_code));
++            if let Some(j) = by {
++                keep[i] = false;
++                // "ecdsa.GenerateKey" says signature; the curve beside it does
++                // not say which, so the kept finding takes the narrower service.
++                if hits[j].0.service == patterns::KE_SIG && h.service != patterns::KE_SIG {
++                    service[j] = h.service;
++                }
++            }
+         }
+-    }
+-    Some(out)
+-}
+-
+-// Known DER-encoded OIDs searched inside certificates (heuristic SPKI /
+-// signature detection; provenance "directly observed", spec 4.3).
+-const OIDS: &[(&[u8], &str, &str)] = &[
+-    (
+-        &[0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01],
+-        "RSA",
+-        "quantum-vulnerable",
+-    ),
+-    (
+-        &[0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01],
+-        "EC (ECDSA/ECDH)",
+-        "quantum-vulnerable",
+-    ),
+-    (&[0x2b, 0x65, 0x70], "Ed25519", "quantum-vulnerable"),
+-    (&[0x2b, 0x65, 0x6e], "X25519", "quantum-vulnerable"),
+-];
+-
+-fn scan_pem_certs(path: &Path, text: &str, findings: &mut Vec<Finding>) {
+-    let observed = mtime(path);
+-    let mut rest = text;
+-    while let Some(start) = rest.find("-----BEGIN CERTIFICATE-----") {
+-        let after = &rest[start + 27..];
+-        let end = match after.find("-----END CERTIFICATE-----") {
+-            Some(e) => e,
+-            None => break,
+-        };
+-        let body = &after[..end];
+-        if let Some(der) = b64_decode(body) {
+-            let mut sha = sha256::Sha256::new();
+-            sha.update(&der);
+-            let fp = sha256::hex(&sha.finalize());
+-            let mut algs: Vec<&str> = Vec::new();
+-            let mut class = "context";
+-            for (oid, name, c) in OIDS {
+-                if der.windows(oid.len()).any(|w| w == *oid) {
+-                    algs.push(name);
+-                    if *c == "quantum-vulnerable" {
+-                        class = "quantum-vulnerable";
+-                    }
++        // The open call from the line before: a finding there that a match in
++        // code here reports more exactly is dropped, and this one takes its
++        // narrower service.
++        let mut dropped: Vec<usize> = Vec::new();
++        for &f in &carried {
++            let prev = &findings[f];
++            let by = (0..hits.len()).find(|&j| keep[j] && hits[j].1 && supersedes(hits[j].0.algorithm, &prev.algorithm));
++            if let Some(j) = by {
++                if hits[j].0.service == patterns::KE_SIG && prev.service != patterns::KE_SIG {
++                    service[j] = patterns::service_name(&prev.service);
+                 }
++                dropped.push(f);
++            }
++        }
++        for f in dropped.into_iter().rev() {
++            findings.remove(f);
++        }
++        let code = comment.map_or(line, |c| &line[..c]).trim_end();
++        let continues = code.ends_with('(') || code.ends_with(',');
++        for (((p, in_code), keep), service) in hits.into_iter().zip(keep).zip(service) {
++            if !keep {
++                continue;
++            }
++            if continues && in_code {
++                open_call.push(findings.len());
+             }
+-            let alg = if algs.is_empty() {
+-                "X.509 certificate (unrecognized key type)".to_string()
+-            } else {
+-                algs.join(" + ")
+-            };
++            let low = !in_code || style == Comments::Document;
+             findings.push(Finding {
+                 asset: path.display().to_string(),
+-                algorithm: alg,
+-                service: "authentication (X.509 certificate)".to_string(),
+-                classification: class.to_string(),
+-                risk: if class == "quantum-vulnerable" {
+-                    "medium"
+-                } else {
+-                    "info"
+-                }
+-                .to_string(),
+-                evidence: format!("sha256:{}", fp),
+-                detail: format!("PEM certificate in {}", path.display()),
+-                provenance: "directly observed".to_string(),
+-                confidence: "high".to_string(),
++                algorithm: p.algorithm.to_string(),
++                service: service.to_string(),
++                classification: p.classification.to_string(),
++                risk: p.risk.to_string(),
++                evidence: format!("{}:{}", path.display(), lineno + 1),
++                detail: format!(
++                    "pattern \"{}\"{}: {}",
++                    p.needle,
++                    if !low {
++                        String::new()
++                    } else {
++                        let why = mention.iter().find(|(a, _)| *a == p.algorithm).map_or("comment or documentation", |(_, w)| *w);
++                        format!(" ({why})")
++                    },
++                    line.trim().chars().take(160).collect::<String>()
++                ),
++                provenance: "statically detected".to_string(),
++                confidence: if low { "low" } else { "medium" }.to_string(),
+                 last_observed: observed,
+             });
+         }
+-        rest = &after[end..];
++    }
++}
++
++fn key_finding(path: &Path, k: &keys::KeyFinding, observed: u64) -> Finding {
++    let readable = !k.algorithm.starts_with("Private key (encrypted")
++        && !k.algorithm.starts_with("X.509 certificate (unrecognized");
++    let classification = if keys::is_post_quantum(&k.algorithm) {
++        "pqc-ready"
++    } else if readable {
++        "quantum-vulnerable"
++    } else {
++        "context"
++    };
++    let risk = match (classification, k.kind) {
++        ("quantum-vulnerable", keys::Kind::PrivateKey) => "high",
++        ("quantum-vulnerable", _) => "medium",
++        (_, keys::Kind::PrivateKey) => "medium",
++        _ => "info",
++    };
++    let (service, evidence, detail) = match k.kind {
++        keys::Kind::Certificate => (
++            "authentication (X.509 certificate)",
++            format!("sha256:{}", k.fingerprint.clone().unwrap_or_default()),
++            format!("PEM certificate in {}", path.display()),
++        ),
++        keys::Kind::PrivateKey => (
++            "key material at rest",
++            format!("{}:{}", path.display(), k.line),
++            format!("{} in {}", k.format, path.display()),
++        ),
++        keys::Kind::PublicKey => (
++            "public key material",
++            format!("{}:{}", path.display(), k.line),
++            format!("{} in {}", k.format, path.display()),
++        ),
++    };
++    Finding {
++        asset: path.display().to_string(),
++        algorithm: k.algorithm.clone(),
++        service: service.to_string(),
++        classification: classification.to_string(),
++        risk: risk.to_string(),
++        evidence,
++        detail,
++        provenance: "directly observed".to_string(),
++        confidence: "high".to_string(),
++        last_observed: observed,
+     }
+ }
+ 
+diff --git a/qsearch/src/patterns.rs b/qsearch/src/patterns.rs
+index e8da82a..5e22f0d 100644
+--- a/qsearch/src/patterns.rs
++++ b/qsearch/src/patterns.rs
+@@ -1,6 +1,12 @@
+ // qSearch detection targets (spec 4.4): quantum-vulnerable usage flagged
+-// RSA / DH / ECDH / ECDSA plus small-key symmetric and weak digests;
+-// ML-KEM / ML-DSA usage recognized and reported as PQC-ready.
++// RSA / DH / ECDH / ECDSA / DSA plus small-key symmetric and weak digests;
++// ML-KEM / ML-DSA / SLH-DSA usage recognized and reported as PQC-ready.
++// Key files and certificates are identified by structure in keys.rs.
++//
++// Matching rules, per pattern:
++//   word     the needle must not touch a letter, digit or '_' on a side
++//            where the needle itself starts or ends with one
++//   any_case the needle (written in lower case here) matches in any case
+ 
+ pub struct Pattern {
+     pub needle: &'static str,
+@@ -8,59 +14,705 @@ pub struct Pattern {
+     pub service: &'static str, // cryptographic service (spec 4.3)
+     pub classification: &'static str, // quantum-vulnerable | pqc-ready | context
+     pub risk: &'static str,    // high | medium | info
++    pub word: bool,
++    pub any_case: bool,
++    /// Not a match when the needle comes right after this text ("" for none).
++    pub not_after: &'static str,
++}
++
++const fn p(needle: &'static str, algorithm: &'static str, service: &'static str, classification: &'static str, risk: &'static str) -> Pattern {
++    Pattern { needle, algorithm, service, classification, risk, word: false, any_case: false, not_after: "" }
++}
++
++/// Exact case, anywhere except right after `not_after`.
++const fn pn(needle: &'static str, not_after: &'static str, algorithm: &'static str, service: &'static str, classification: &'static str, risk: &'static str) -> Pattern {
++    Pattern { needle, algorithm, service, classification, risk, word: false, any_case: false, not_after }
++}
++
++/// Whole word, exact case.
++const fn w(needle: &'static str, algorithm: &'static str, service: &'static str, classification: &'static str, risk: &'static str) -> Pattern {
++    Pattern { needle, algorithm, service, classification, risk, word: true, any_case: false, not_after: "" }
++}
++
++/// Any case; the needle is written in lower case.
++const fn i(needle: &'static str, algorithm: &'static str, service: &'static str, classification: &'static str, risk: &'static str) -> Pattern {
++    Pattern { needle, algorithm, service, classification, risk, word: false, any_case: true, not_after: "" }
++}
++
++/// Whole word, any case; the needle is written in lower case.
++const fn wi(needle: &'static str, algorithm: &'static str, service: &'static str, classification: &'static str, risk: &'static str) -> Pattern {
++    Pattern { needle, algorithm, service, classification, risk, word: true, any_case: true, not_after: "" }
++}
++
++const QV: &str = "quantum-vulnerable";
++const PQ: &str = "pqc-ready";
++const CTX: &str = "context";
++
++pub const KE_SIG: &str = "key establishment / digital signature";
++const KE: &str = "key establishment";
++const SIG: &str = "digital signature";
++const JWT: &str = "digital signature (JWT)";
++const ENC: &str = "encrypted connection";
++const TLS_AUTH: &str = "authentication (TLS cipher suite)";
++const SSH_HOST: &str = "authentication (SSH host key)";
++const DIGEST: &str = "digest";
++
++/// The service label for a finding's service text, as a constant.
++pub fn service_name(service: &str) -> &'static str {
++    [KE_SIG, KE, SIG, JWT, ENC, TLS_AUTH, SSH_HOST, DIGEST].into_iter().find(|&s| s == service).unwrap_or(KE_SIG)
+ }
+ 
+ pub const PATTERNS: &[Pattern] = &[
+     // RSA
+-    Pattern { needle: "RSA_generate_key", algorithm: "RSA", service: "key establishment / digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "rsa.GenerateKey", algorithm: "RSA", service: "key establishment / digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "generate_private_key", algorithm: "RSA/EC (library keygen)", service: "key establishment / digital signature", classification: "quantum-vulnerable", risk: "medium" },
+-    Pattern { needle: "BEGIN RSA PRIVATE KEY", algorithm: "RSA", service: "key material at rest", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "rsa_public_encrypt", algorithm: "RSA", service: "encrypted connection", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "RSA_public_encrypt", algorithm: "RSA", service: "encrypted connection", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "RSA-2048", algorithm: "RSA-2048", service: "key establishment", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "RSA-4096", algorithm: "RSA-4096", service: "key establishment", classification: "quantum-vulnerable", risk: "high" },
++    p("RSA_generate_key", "RSA", KE_SIG, QV, "high"),
++    p("rsa.GenerateKey", "RSA", KE_SIG, QV, "high"),
++    p("generate_private_key", "RSA/EC (library keygen)", KE_SIG, QV, "medium"),
++    // pyca/cryptography names the family in the module: rsa.generate_private_key(...).
++    p("rsa.generate_private_key", "RSA", KE_SIG, QV, "high"),
++    p("ec.generate_private_key", "ECDSA/ECDH", KE_SIG, QV, "high"),
++    p("rsa_public_encrypt", "RSA", ENC, QV, "high"),
++    p("RSA_public_encrypt", "RSA", ENC, QV, "high"),
++    p("getInstance(\"RSA", "RSA", KE_SIG, QV, "high"),
++    p("withRSA", "RSA", SIG, QV, "high"),
++    p("generateKeyPairSync('rsa", "RSA", KE_SIG, QV, "high"),
++    p("generateKeyPairSync(\"rsa", "RSA", KE_SIG, QV, "high"),
++    p("generateKeyPair('rsa", "RSA", KE_SIG, QV, "high"),
++    p("generateKeyPair(\"rsa", "RSA", KE_SIG, QV, "high"),
++    w("modulusLength", "RSA", KE_SIG, QV, "high"),
++    // RSA-OAEP wraps a key for a recipient (JWE, CMS): key establishment.
++    w("RSA-OAEP", "RSA", KE, QV, "high"),
++    w("RSA-PSS", "RSA", SIG, QV, "high"),
++    w("RSASSA-PKCS1-v1_5", "RSA", SIG, QV, "high"),
++    w("RSA-1024", "RSA-1024", KE, QV, "high"),
++    w("RSA-2048", "RSA-2048", KE, QV, "high"),
++    w("RSA-3072", "RSA-3072", KE, QV, "high"),
++    w("RSA-4096", "RSA-4096", KE, QV, "high"),
++    w("ECDHE-RSA", "RSA", TLS_AUTH, QV, "high"),
++    w("ssh-rsa", "RSA", SSH_HOST, QV, "high"),
++    p("ssh_host_rsa_key", "RSA", SSH_HOST, QV, "high"),
++    // JWT / JOSE algorithm names
++    w("RS256", "RSA (JWT RS256)", JWT, QV, "high"),
++    w("RS384", "RSA (JWT RS384)", JWT, QV, "high"),
++    w("RS512", "RSA (JWT RS512)", JWT, QV, "high"),
++    w("PS256", "RSA (JWT PS256)", JWT, QV, "high"),
++    w("PS384", "RSA (JWT PS384)", JWT, QV, "high"),
++    w("PS512", "RSA (JWT PS512)", JWT, QV, "high"),
++    w("ES256", "ECDSA P-256 (JWT ES256)", JWT, QV, "high"),
++    w("ES384", "ECDSA P-384 (JWT ES384)", JWT, QV, "high"),
++    w("ES512", "ECDSA P-521 (JWT ES512)", JWT, QV, "high"),
+     // ECDSA / ECDH / EC curves
+-    Pattern { needle: "ECDSA_sign", algorithm: "ECDSA", service: "digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "ecdsa.SignASN1", algorithm: "ECDSA", service: "digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "ECDH_compute_key", algorithm: "ECDH", service: "key establishment", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "secp256r1", algorithm: "ECDSA/ECDH P-256", service: "key establishment / digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "prime256v1", algorithm: "ECDSA/ECDH P-256", service: "key establishment / digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "secp384r1", algorithm: "ECDSA/ECDH P-384", service: "key establishment / digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "SECP256R1", algorithm: "ECDSA/ECDH P-256", service: "key establishment / digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "curve25519", algorithm: "X25519", service: "key establishment", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "X25519", algorithm: "X25519", service: "key establishment", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "ed25519", algorithm: "Ed25519", service: "digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "Ed25519", algorithm: "Ed25519", service: "digital signature", classification: "quantum-vulnerable", risk: "high" },
+-    // Finite-field DH
+-    Pattern { needle: "DH_generate_key", algorithm: "DH", service: "key establishment", classification: "quantum-vulnerable", risk: "high" },
+-    Pattern { needle: "DiffieHellman", algorithm: "DH", service: "key establishment", classification: "quantum-vulnerable", risk: "high" },
++    p("ECDSA_sign", "ECDSA", SIG, QV, "high"),
++    p("ecdsa.Sign", "ECDSA", SIG, QV, "high"),
++    p("ecdsa.GenerateKey", "ECDSA", SIG, QV, "high"),
++    p("withECDSA", "ECDSA", SIG, QV, "high"),
++    p("ECDH_compute_key", "ECDH", KE, QV, "high"),
++    p("createECDH", "ECDH", KE, QV, "high"),
++    w("ECDHE", "ECDH", KE, QV, "high"),
++    w("ECDHE-ECDSA", "ECDSA", TLS_AUTH, QV, "high"),
++    p("getInstance(\"EC", "ECDSA/ECDH", KE_SIG, QV, "high"),
++    p("generateKeyPairSync('ec'", "ECDSA/ECDH", KE_SIG, QV, "high"),
++    p("generateKeyPairSync(\"ec\"", "ECDSA/ECDH", KE_SIG, QV, "high"),
++    p("generateKeyPair('ec'", "ECDSA/ECDH", KE_SIG, QV, "high"),
++    p("generateKeyPair(\"ec\"", "ECDSA/ECDH", KE_SIG, QV, "high"),
++    p("ssh_host_ecdsa_key", "ECDSA", SSH_HOST, QV, "high"),
++    i("secp256r1", "ECDSA/ECDH P-256", KE_SIG, QV, "high"),
++    i("prime256v1", "ECDSA/ECDH P-256", KE_SIG, QV, "high"),
++    i("secp384r1", "ECDSA/ECDH P-384", KE_SIG, QV, "high"),
++    i("secp521r1", "ECDSA/ECDH P-521", KE_SIG, QV, "high"),
++    i("secp256k1", "ECDSA/ECDH secp256k1", KE_SIG, QV, "high"),
++    wi("nistp256", "ECDSA/ECDH P-256", KE_SIG, QV, "high"),
++    wi("nistp384", "ECDSA/ECDH P-384", KE_SIG, QV, "high"),
++    wi("nistp521", "ECDSA/ECDH P-521", KE_SIG, QV, "high"),
++    w("P-256", "ECDSA/ECDH P-256", KE_SIG, QV, "high"),
++    w("P-384", "ECDSA/ECDH P-384", KE_SIG, QV, "high"),
++    w("P-521", "ECDSA/ECDH P-521", KE_SIG, QV, "high"),
++    p("elliptic.P256", "ECDSA/ECDH P-256", KE_SIG, QV, "high"),
++    p("elliptic.P384", "ECDSA/ECDH P-384", KE_SIG, QV, "high"),
++    p("elliptic.P521", "ECDSA/ECDH P-521", KE_SIG, QV, "high"),
++    p("ecdh.P256", "ECDSA/ECDH P-256", KE, QV, "high"),
++    p("ecdh.P384", "ECDSA/ECDH P-384", KE, QV, "high"),
++    p("ecdh.P521", "ECDSA/ECDH P-521", KE, QV, "high"),
++    i("curve25519", "X25519", KE, QV, "high"),
++    wi("x25519", "X25519", KE, QV, "high"),
++    i("ed25519", "Ed25519", SIG, QV, "high"),
++    // Finite-field DH and DSA
++    p("DH_generate_key", "DH", KE, QV, "high"),
++    // Not right after "EC", so .NET's ECDiffieHellman is not taken for finite-field DH.
++    pn("DiffieHellman", "EC", "DH", KE, QV, "high"),
++    wi("ffdhe2048", "DH", KE, QV, "high"),
++    wi("ffdhe3072", "DH", KE, QV, "high"),
++    wi("ffdhe4096", "DH", KE, QV, "high"),
++    wi("dhparam", "DH", KE, QV, "high"),
++    p("getInstance(\"DSA", "DSA", SIG, QV, "high"),
++    p("withDSA", "DSA", SIG, QV, "high"),
++    p("DSA_generate_key", "DSA", SIG, QV, "high"),
++    w("ssh-dss", "DSA", SSH_HOST, QV, "high"),
+     // Legacy symmetric / digests (CNSA hygiene)
+-    Pattern { needle: "DES_ede3", algorithm: "3DES", service: "encrypted connection", classification: "quantum-vulnerable", risk: "medium" },
+-    Pattern { needle: "EVP_des_ede3", algorithm: "3DES", service: "encrypted connection", classification: "quantum-vulnerable", risk: "medium" },
+-    Pattern { needle: "RC4", algorithm: "RC4", service: "encrypted connection", classification: "quantum-vulnerable", risk: "medium" },
+-    Pattern { needle: "MD5", algorithm: "MD5", service: "digest", classification: "quantum-vulnerable", risk: "medium" },
++    p("DES_ede3", "3DES", ENC, QV, "medium"),
++    p("EVP_des_ede3", "3DES", ENC, QV, "medium"),
++    w("DESede", "3DES", ENC, QV, "medium"),
++    w("TripleDES", "3DES", ENC, QV, "medium"),
++    w("3DES", "3DES", ENC, QV, "medium"),
++    w("DES3", "3DES", ENC, QV, "medium"),
++    wi("des-ede3", "3DES", ENC, QV, "medium"),
++    p("DES.new", "DES", ENC, QV, "medium"),
++    p("getInstance(\"DES\"", "DES", ENC, QV, "medium"),
++    p("getInstance(\"DES/", "DES", ENC, QV, "medium"),
++    p("EVP_des_cbc", "DES", ENC, QV, "medium"),
++    p("EVP_des_ecb", "DES", ENC, QV, "medium"),
++    wi("des-cbc", "DES", ENC, QV, "medium"),
++    wi("des-ecb", "DES", ENC, QV, "medium"),
++    wi("rc4", "RC4", ENC, QV, "medium"),
++    wi("arc4", "RC4", ENC, QV, "medium"),
++    wi("md5", "MD5", DIGEST, QV, "medium"),
++    wi("sha1", "SHA-1", DIGEST, QV, "medium"),
++    w("SHA-1", "SHA-1", DIGEST, QV, "medium"),
++    // .NET (System.Security.Cryptography). Class names match whole, so
++    // TripleDESCryptoServiceProvider is not also reported as single DES.
++    w("RSACryptoServiceProvider", "RSA", KE_SIG, QV, "high"),
++    w("RSA.Create", "RSA", KE_SIG, QV, "high"),
++    w("RSACng", "RSA", KE_SIG, QV, "high"),
++    w("RSAOpenSsl", "RSA", KE_SIG, QV, "high"),
++    w("ECDsa.Create", "ECDSA", SIG, QV, "high"),
++    w("ECDsaCng", "ECDSA", SIG, QV, "high"),
++    w("ECDsaOpenSsl", "ECDSA", SIG, QV, "high"),
++    p("ECDiffieHellman", "ECDH", KE, QV, "high"),
++    w("DSACryptoServiceProvider", "DSA", SIG, QV, "high"),
++    w("DSA.Create", "DSA", SIG, QV, "high"),
++    w("DSACng", "DSA", SIG, QV, "high"),
++    w("MD5CryptoServiceProvider", "MD5", DIGEST, QV, "medium"),
++    w("SHA1CryptoServiceProvider", "SHA-1", DIGEST, QV, "medium"),
++    w("SHA1Managed", "SHA-1", DIGEST, QV, "medium"),
++    w("SHA1Cng", "SHA-1", DIGEST, QV, "medium"),
++    w("TripleDESCryptoServiceProvider", "3DES", ENC, QV, "medium"),
++    w("TripleDESCng", "3DES", ENC, QV, "medium"),
++    w("DESCryptoServiceProvider", "DES", ENC, QV, "medium"),
++    w("DES.Create", "DES", ENC, QV, "medium"),
++    w("RC2CryptoServiceProvider", "RC2", ENC, QV, "medium"),
+     // PQC-ready
+-    Pattern { needle: "ML-KEM", algorithm: "ML-KEM", service: "key establishment", classification: "pqc-ready", risk: "info" },
+-    Pattern { needle: "MlKem", algorithm: "ML-KEM", service: "key establishment", classification: "pqc-ready", risk: "info" },
+-    Pattern { needle: "mlkem", algorithm: "ML-KEM", service: "key establishment", classification: "pqc-ready", risk: "info" },
+-    Pattern { needle: "Kyber", algorithm: "ML-KEM (Kyber)", service: "key establishment", classification: "pqc-ready", risk: "info" },
+-    Pattern { needle: "ML-DSA", algorithm: "ML-DSA", service: "digital signature", classification: "pqc-ready", risk: "info" },
+-    Pattern { needle: "MlDsa", algorithm: "ML-DSA", service: "digital signature", classification: "pqc-ready", risk: "info" },
+-    Pattern { needle: "Dilithium", algorithm: "ML-DSA (Dilithium)", service: "digital signature", classification: "pqc-ready", risk: "info" },
+-    Pattern { needle: "X25519MLKEM768", algorithm: "X25519MLKEM768 hybrid", service: "key establishment (TLS 1.3 hybrid)", classification: "pqc-ready", risk: "info" },
++    wi("x25519mlkem768", "X25519MLKEM768 hybrid", "key establishment (TLS 1.3 hybrid)", PQ, "info"),
++    wi("mlkem768x25519", "X25519MLKEM768 hybrid", "key establishment (SSH hybrid)", PQ, "info"),
++    i("ml-kem", "ML-KEM", KE, PQ, "info"),
++    i("ml_kem", "ML-KEM", KE, PQ, "info"),
++    i("mlkem", "ML-KEM", KE, PQ, "info"),
++    i("kyber", "ML-KEM (Kyber)", KE, PQ, "info"),
++    i("ml-dsa", "ML-DSA", SIG, PQ, "info"),
++    i("ml_dsa", "ML-DSA", SIG, PQ, "info"),
++    i("mldsa", "ML-DSA", SIG, PQ, "info"),
++    i("dilithium", "ML-DSA (Dilithium)", SIG, PQ, "info"),
++    i("slh-dsa", "SLH-DSA", SIG, PQ, "info"),
++    i("slh_dsa", "SLH-DSA", SIG, PQ, "info"),
++    i("sphincs", "SLH-DSA (SPHINCS+)", SIG, PQ, "info"),
+     // Library context
+-    Pattern { needle: "openssl/ssl.h", algorithm: "TLS (OpenSSL)", service: "encrypted connection", classification: "context", risk: "medium" },
+-    Pattern { needle: "import ssl", algorithm: "TLS (Python ssl)", service: "encrypted connection", classification: "context", risk: "medium" },
+-    Pattern { needle: "from cryptography", algorithm: "pyca/cryptography", service: "library usage", classification: "context", risk: "medium" },
+-    Pattern { needle: "wolfssl", algorithm: "wolfSSL", service: "library usage", classification: "context", risk: "medium" },
+-    Pattern { needle: "mbedtls", algorithm: "Mbed TLS", service: "library usage", classification: "context", risk: "medium" },
++    p("openssl/ssl.h", "TLS (OpenSSL)", ENC, CTX, "medium"),
++    w("import ssl", "TLS (Python ssl)", ENC, CTX, "medium"),
++    p("from cryptography", "pyca/cryptography", "library usage", CTX, "medium"),
++    i("wolfssl", "wolfSSL", "library usage", CTX, "medium"),
++    i("mbedtls", "Mbed TLS", "library usage", CTX, "medium"),
+ ];
+ 
++/// RSA or elliptic-curve, for merging matches of the same use on one line.
++fn family(algorithm: &str) -> Option<&'static str> {
++    if algorithm.starts_with("RSA/EC") {
++        None
++    } else if algorithm.starts_with("RSA") {
++        Some("RSA")
++    } else if algorithm.starts_with("EC") {
++        Some("EC")
++    } else {
++        None
++    }
++}
++
++/// A name with no key size, curve or JWT algorithm.
++fn generic(algorithm: &str) -> bool {
++    matches!(algorithm, "RSA" | "ECDSA" | "ECDH" | "ECDSA/ECDH" | "EC (ECDSA/ECDH)")
++}
++
++fn curve(algorithm: &str) -> Option<&'static str> {
++    ["P-256", "P-384", "P-521"].into_iter().find(|c| algorithm.contains(c))
++}
++
++/// Whether `other`, matched on the same line, already reports the use that
++/// `algorithm` reports, so `algorithm` would count it twice:
++/// - plain ML-KEM beside a named hybrid;
++/// - generic library key generation beside the specific RSA or EC algorithm;
++/// - a name with no size beside the same family with one, as in
++///   `ecdsa.GenerateKey(elliptic.P256(), ...)` (ECDSA and P-256);
++/// - a curve beside the JWT algorithm that uses it, as in
++///   `{"alg":"ES256","crv":"P-256"}` (ES256 and P-256).
++pub fn supersedes(other: &str, algorithm: &str) -> bool {
++    if other == algorithm {
++        return false;
++    }
++    match algorithm {
++        "ML-KEM" => other.contains("hybrid"),
++        "RSA/EC (library keygen)" => other.starts_with("RSA") || other.starts_with("ECDSA"),
++        _ if generic(algorithm) => family(algorithm).is_some() && family(other) == family(algorithm) && !generic(other),
++        _ if family(algorithm) == Some("EC") && !algorithm.contains("JWT") => {
++            curve(algorithm).is_some() && other.contains("JWT") && curve(other) == curve(algorithm)
++        }
++        _ => false,
++    }
++}
++
+ // File extensions scanned as source (spec 4.1 source-code collector).
+ pub const SOURCE_EXTS: &[&str] = &[
+-    "c", "h", "cpp", "hpp", "cc", "hh", "rs", "go", "py", "js", "ts", "java",
+-    "cs", "rb", "php", "swift", "kt", "scala", "m", "mm", "sh", "yaml", "yml",
+-    "toml", "json", "cfg", "conf", "ini", "tf", "gradle", "cmake", "txt",
+-    "md", "xml", "properties", "env",
++    "c", "h", "cpp", "hpp", "cc", "hh", "rs", "go", "py", "js", "jsx", "mjs",
++    "cjs", "ts", "tsx", "java", "cs", "rb", "php", "swift", "kt", "scala", "m",
++    "mm", "sh", "yaml", "yml", "toml", "json", "cfg", "conf", "cnf", "ini", "tf",
++    "gradle", "cmake", "txt", "md", "rst", "xml", "properties", "env",
++];
++
++/// Files without a useful extension that are scanned as source.
++pub const SOURCE_NAMES: &[&str] = &["sshd_config", "ssh_config", "Dockerfile"];
++
++/// How comments are written in a file, so matches inside them are reported
++/// at low confidence. Documentation is low confidence throughout.
++#[derive(Clone, Copy, PartialEq)]
++pub enum Comments {
++    Hash,
++    Slash,
++    Document,
++    Unknown,
++}
++
++pub fn comment_style(ext: &str, name: &str) -> Comments {
++    match ext {
++        "py" | "rb" | "sh" | "yaml" | "yml" | "toml" | "cfg" | "conf" | "cnf" | "ini" | "tf"
++        | "properties" | "env" | "cmake" => Comments::Hash,
++        "c" | "h" | "cpp" | "hpp" | "cc" | "hh" | "rs" | "go" | "js" | "jsx" | "mjs" | "cjs"
++        | "ts" | "tsx" | "java" | "cs" | "php" | "swift" | "kt" | "scala" | "m" | "mm"
++        | "gradle" => Comments::Slash,
++        "md" | "rst" | "txt" => Comments::Document,
++        _ if SOURCE_NAMES.contains(&name) => Comments::Hash,
++        _ => Comments::Unknown,
++    }
++}
++
++/// Byte offset where a comment starts on this line, if any. Approximate: a
++/// marker inside a string literal is also taken as a comment.
++pub fn comment_start(line: &str, style: Comments) -> Option<usize> {
++    let trimmed = line.trim_start();
++    let indent = line.len() - trimmed.len();
++    match style {
++        Comments::Document => Some(0),
++        Comments::Hash => line.find('#'),
++        Comments::Slash => {
++            if trimmed.starts_with("/*") || trimmed.starts_with('*') {
++                return Some(indent);
++            }
++            // "//" not preceded by ':' (to skip URLs such as https://).
++            line.match_indices("//").map(|(i, _)| i).find(|&i| i == 0 || line.as_bytes()[i - 1] != b':')
++        }
++        Comments::Unknown => None,
++    }
++}
++
++/// Commands whose text inside a string is a real use, not a message:
++/// "openssl genrsa -out key.pem 2048" runs key generation.
++const COMMANDS: &[&str] = &["openssl", "ssh-keygen", "ssh", "keytool", "certutil", "gpg", "step", "cfssl", "certbot"];
++
++/// Everyday English words: text with one of them is written for a person.
++const PROSE_WORDS: &[&str] = &[
++    "a", "an", "the", "is", "are", "was", "were", "be", "been", "not", "to", "of", "for", "with", "from", "by",
++    "on", "in", "at", "as", "when", "but", "and", "or", "should", "must", "can", "cannot", "could", "would", "will",
++    "only", "has", "have", "does", "do", "did", "if", "than", "then", "this", "that", "these", "those", "it", "its",
++    "you", "your", "we", "our", "please", "try", "unable", "invalid", "failed", "expects", "expected", "unexpected",
++    "required", "requires", "supported", "unsupported", "given", "provided",
++];
++
++/// Calls whose string argument is a message: output, logging, errors and test titles.
++const MESSAGE_CALLS: &[&str] = &[
++    "print", "println", "printf", "eprintln", "write", "writeline", "log", "info", "debug", "warn", "warning",
++    "fatal", "fatalf", "panic", "panicf", "trace", "deb", "assert", "expect", "it", "describe", "context", "test",
+ ];
++
++/// Whether string text reads as a sentence: a space, at least three words of
++/// letters, no command-line option (" -out", " --curve"), not a command
++/// ("openssl genrsa ...") and no key data (SSH key data, which starts with
++/// AAAA as in "ssh-rsa AAAAB3NzaC1yc2E...", or any run of 60 characters).
++fn sentence_like(text: &str) -> bool {
++    let t = text.trim();
++    if !t.contains(' ') {
++        return false;
++    }
++    let first = t.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
++    if COMMANDS.contains(&first.as_str()) {
++        return false;
++    }
++    let b = t.as_bytes();
++    let option = (1..b.len()).any(|i| {
++        b[i - 1].is_ascii_whitespace() && b[i] == b'-' && b.get(i + 1).map_or(false, |&c| c.is_ascii_alphabetic() || c == b'-')
++    });
++    let blob = t
++        .split(|c: char| !(c.is_ascii_alphanumeric() || c == '+' || c == '/' || c == '='))
++        .any(|w| (w.starts_with("AAAA") && w.len() >= 12) || w.len() >= 60);
++    if option || blob {
++        return false;
++    }
++    t.split(|c: char| !c.is_ascii_alphabetic()).filter(|w| w.len() >= 2).count() >= 3
++}
++
++fn has_prose_word(text: &str) -> bool {
++    text.split(|c: char| !c.is_ascii_alphabetic())
++        .any(|w| PROSE_WORDS.contains(&w.to_ascii_lowercase().as_str()))
++}
++
++/// Whether the code just before a string passes it to an output, logging,
++/// error or test-title call: Console.WriteLine($"...", throw new XException("...",
++/// t.Errorf("...", it('...'.
++fn message_call(before: &str) -> bool {
++    let t = before.trim_end().trim_end_matches(|c: char| matches!(c, '$' | '@' | 'f' | 'F' | 'r' | 'R' | 'b' | 'B'));
++    let Some(t) = t.trim_end().strip_suffix('(') else {
++        return false;
++    };
++    let name: String = t
++        .trim_end()
++        .chars()
++        .rev()
++        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '.' || *c == ':' || *c == '<' || *c == '>')
++        .collect::<Vec<_>>()
++        .into_iter()
++        .rev()
++        .collect();
++    let lower = name.to_ascii_lowercase();
++    let last = lower.rsplit(|c| c == '.' || c == ':').next().unwrap_or("");
++    MESSAGE_CALLS.contains(&last) || lower.contains("error") || lower.contains("exception") || lower.ends_with("err")
++}
++
++/// Whether string text is a message to a person ("[RSA-2048 DISPATCH]
++/// Verified" printed to the console, "must be one of: RS256, PS256") rather
++/// than a setting ("ML-KEM-768", "SHA256withRSA"), a command, configuration
++/// ("HostCertificate /etc/ssh/ssh_host_rsa_key-cert.pub", "DEK-Info: RC4")
++/// or key data.
++pub fn is_message(text: &str, before: &str) -> bool {
++    sentence_like(text) && (has_prose_word(text) || message_call(before))
++}
++
++/// Byte ranges of the line, before `end`, that are message text inside a
++/// string literal. Interpolation holes such as {MLKem.IsSupported} are code
++/// and are never part of a range.
++pub fn message_spans(line: &str, end: usize) -> Vec<(usize, usize)> {
++    let b = &line.as_bytes()[..end.min(line.len())];
++    let mut spans = Vec::new();
++    let mut i = 0;
++    while i < b.len() {
++        let q = b[i];
++        if q != b'"' && q != b'\'' && q != b'`' {
++            i += 1;
++            continue;
++        }
++        // Inside a string: collect its text parts, skipping {holes}.
++        let mut parts: Vec<(usize, usize)> = Vec::new();
++        let mut start = i + 1;
++        let mut j = i + 1;
++        let mut closed = false;
++        while j < b.len() {
++            match b[j] {
++                b'\\' => j += 2,
++                c if c == q => {
++                    closed = true;
++                    break;
++                }
++                b'{' if b.get(j + 1) != Some(&b'{') => {
++                    parts.push((start, j));
++                    let mut depth = 0;
++                    while j < b.len() {
++                        if b[j] == b'{' {
++                            depth += 1;
++                        } else if b[j] == b'}' {
++                            depth -= 1;
++                            if depth == 0 {
++                                break;
++                            }
++                        }
++                        j += 1;
++                    }
++                    j += 1;
++                    start = j;
++                }
++                _ => j += 1,
++            }
++        }
++        let stop = j.min(b.len());
++        if start < stop {
++            parts.push((start, stop));
++        }
++        let text: String = parts.iter().map(|&(s, e)| String::from_utf8_lossy(&b[s..e]).into_owned()).collect::<Vec<_>>().join(" ");
++        if is_message(&text, std::str::from_utf8(&b[..i]).unwrap_or("")) {
++            spans.extend(parts);
++        }
++        i = if closed { j + 1 } else { b.len() };
++    }
++    spans
++}
++
++/// Whether the match at `at` (length `len`) is only part of the name of a
++/// test being declared, such as func TestEd25519Verify( or
++/// def test_ed25519_load(: an identifier longer than the match, with "test"
++/// as one of its words, right after a declaration keyword.
++/// "latestRsaKey" is not a test name: "test" must be a whole word part.
++pub fn in_test_name(line: &str, at: usize, len: usize) -> bool {
++    let b = line.as_bytes();
++    let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
++    let mut s = at;
++    while s > 0 && ident(b[s - 1]) {
++        s -= 1;
++    }
++    let mut e = (at + len).min(b.len());
++    while e < b.len() && ident(b[e]) {
++        e += 1;
++    }
++    if e - s <= len {
++        return false;
++    }
++    // Only where the name is declared: def / func / fn / function / class /
++    // sub, or a method signature such as "public void TestRsa(" or
++    // "func (s *Suite) TestRsa(". A name used elsewhere (a file name, a
++    // variable) is left counted.
++    let before = line[..s].trim_end();
++    let keyword = before.rsplit(|c: char| c.is_whitespace() || c == ')').next().unwrap_or("");
++    let go_method = before.ends_with(')') && before.trim_start().starts_with("func ");
++    let declared = go_method
++        || matches!(keyword, "def" | "func" | "fn" | "function" | "class" | "sub")
++        || (line[e..].trim_start().starts_with('(')
++            && ["void ", "public ", "private ", "protected ", "async ", "static "].iter().any(|k| before.contains(k)));
++    if !declared {
++        return false;
++    }
++    // Words of the identifier: split on _ and where a capital follows a
++    // lower-case letter or a digit (camelCase).
++    let mut words: Vec<String> = Vec::new();
++    let mut word = String::new();
++    for i in s..e {
++        let c = b[i];
++        let boundary = c == b'_' || (c.is_ascii_uppercase() && i > s && (b[i - 1].is_ascii_lowercase() || b[i - 1].is_ascii_digit()));
++        if boundary && !word.is_empty() {
++            words.push(std::mem::take(&mut word));
++        }
++        if c != b'_' {
++            word.push(c.to_ascii_lowercase() as char);
++        }
++    }
++    if !word.is_empty() {
++        words.push(word);
++    }
++    words.iter().any(|w| w == "test" || w == "tests" || w == "testdata")
++}
++
++/// Python docstrings: a triple-quoted string that starts a statement (a bare
++/// string, such as the first line of a module, class or function) is
++/// documentation. A triple-quoted string assigned or passed as data, such as
++/// HOSTS = """...""", or on its own line after an open call, is not.
++#[derive(Default)]
++pub struct Docstrings {
++    /// The open triple quote, and whether it began a docstring.
++    open: Option<(&'static str, bool)>,
++    /// The previous code line continues a statement: ends in ( [ { , = + or \.
++    continues: bool,
++}
++
++impl Docstrings {
++    /// Whether this line is (part of) a docstring. Call once per line, in order.
++    pub fn line(&mut self, line: &str) -> bool {
++        if let Some((q, doc)) = self.open {
++            if let Some(end) = line.find(q) {
++                self.open = None;
++                self.continues = Self::continues_after(&line[end + 3..]);
++            }
++            return doc;
++        }
++        let first = [r#"""""#, "'''"].into_iter().filter_map(|q| line.find(q).map(|i| (i, q))).min();
++        let Some((at, q)) = first else {
++            let code = line.split('#').next().unwrap_or("");
++            if !code.trim().is_empty() {
++                self.continues = Self::continues_after(code);
++            }
++            return false;
++        };
++        let start = line.len() - line.trim_start().len();
++        let prefix = &line[start..at];
++        let bare = prefix.len() <= 2 && prefix.chars().all(|c| "rRuUbBfF".contains(c));
++        let doc = bare && !self.continues;
++        let rest = &line[at + 3..];
++        match rest.find(q) {
++            Some(end) => self.continues = Self::continues_after(&rest[end + 3..]),
++            None => self.open = Some((q, doc)),
++        }
++        doc
++    }
++
++    fn continues_after(code: &str) -> bool {
++        let t = code.split('#').next().unwrap_or("").trim_end();
++        t.ends_with(['(', '[', '{', ',', '=', '+', '\\'])
++    }
++}
++
++fn is_word_byte(b: u8) -> bool {
++    b.is_ascii_alphanumeric() || b == b'_'
++}
++
++/// Byte offsets where the pattern matches this line. `lower` is the line in
++/// ASCII lower case, which keeps byte offsets the same as `line`.
++pub fn matches(p: &Pattern, line: &str, lower: &str) -> Vec<usize> {
++    let hay = if p.any_case { lower } else { line };
++    let bytes = hay.as_bytes();
++    let needle = p.needle.as_bytes();
++    let check_left = p.word && needle.first().map_or(false, |&b| is_word_byte(b));
++    let check_right = p.word && needle.last().map_or(false, |&b| is_word_byte(b));
++    hay.match_indices(p.needle)
++        .map(|(at, _)| at)
++        .filter(|&at| !(check_left && at > 0 && is_word_byte(bytes[at - 1])))
++        .filter(|&at| p.not_after.is_empty() || !hay[..at].ends_with(p.not_after))
++        .filter(|&at| {
++            let end = at + needle.len();
++            !(check_right && end < bytes.len() && is_word_byte(bytes[end]))
++        })
++        .collect()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn hits(needle_alg: &str, line: &str) -> bool {
++        let lower = line.to_ascii_lowercase();
++        PATTERNS.iter().any(|p| p.algorithm == needle_alg && !matches(p, line, &lower).is_empty())
++    }
++
++    #[test]
++    fn any_case_needles_are_lower_case() {
++        for p in PATTERNS.iter().filter(|p| p.any_case) {
++            assert_eq!(p.needle, p.needle.to_ascii_lowercase(), "{}", p.needle);
++        }
++    }
++
++    #[test]
++    fn word_boundaries() {
++        assert!(hits("MD5", "hashlib.md5(data)"));
++        assert!(!hits("MD5", "checksum = md5sum_path"));
++        assert!(hits("RC4", "from Crypto.Cipher import ARC4"));
++        assert!(!hits("RC4", "ARC42 module"));
++        assert!(hits("X25519", "ssl_ecdh_curve X25519MLKEM768:X25519;"));
++        assert!(!hits("X25519", "ssl_ecdh_curve X25519MLKEM768;"));
++        assert!(!hits("SHA-1", "commit_sha1 = head"));
++        assert!(hits("ECDSA/ECDH P-521", "createECDH('secp521r1')"));
++        assert!(!hits("DSA", "const dsaScore = 3;"));
++    }
++
++    #[test]
++    fn dotnet() {
++        assert!(hits("RSA", "using var rsa = new RSACryptoServiceProvider(2048);"));
++        assert!(hits("RSA", "using var rsa = RSA.Create(3072);"));
++        assert!(hits("ECDSA", "var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);"));
++        assert!(hits("ECDSA/ECDH P-256", "var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);"));
++        assert!(hits("ECDH", "using var ecdh = ECDiffieHellman.Create();"));
++        assert!(!hits("DH", "using var ecdh = ECDiffieHellman.Create();"));
++        assert!(hits("DH", "const dh = crypto.createDiffieHellman(2048);"));
++        assert!(hits("DH", "KeyPairGenerator.getInstance(\"DiffieHellman\");"));
++        assert!(hits("DH", "public function testDiffieHellmanKeyAgreement(): void"));
++        assert!(hits("DSA", "var dsa = new DSACryptoServiceProvider();"));
++        assert!(!hits("DSA", "var key = ECDsa.Create();"));
++        assert!(hits("3DES", "var des = new TripleDESCryptoServiceProvider();"));
++        assert!(!hits("DES", "var des = new TripleDESCryptoServiceProvider();"));
++        assert!(!hits("DES", "var des = TripleDES.Create();"));
++        assert!(hits("DES", "var des = DES.Create();"));
++        assert!(hits("MD5", "var md5 = new MD5CryptoServiceProvider();"));
++        assert!(hits("MD5", "var md5 = MD5.Create();"));
++        assert!(hits("SHA-1", "var sha = new SHA1Managed();"));
++        assert!(hits("SHA-1", "var sha = SHA1.Create();"));
++        assert!(hits("RC2", "var rc2 = new RC2CryptoServiceProvider();"));
++    }
++
++    fn in_message(line: &str, needle: &str) -> bool {
++        let at = line.find(needle).unwrap();
++        message_spans(line, line.len()).iter().any(|&(s, e)| at >= s && at < e)
++    }
++
++    #[test]
++    fn messages_are_not_settings() {
++        assert!(in_message("Console.WriteLine($\"[RSA-2048 DISPATCH] Verified={x.Topic} | Alg={a}\");", "RSA-2048"));
++        assert!(in_message("Remediation: \"Migrate key establishment to ML-KEM-768/1024 (FIPS 203).\"));", "ML-KEM"));
++        assert!(in_message("}).to.throw('\"alg\" parameter for \"rsa\" key type must be one of: RS256, PS256.');", "RS256"));
++        assert!(in_message("describe('signing with pub key as HS256 and whitelisting only RS256', function () {", "RS256"));
++        assert!(!in_message("Console.WriteLine($\"Native ML-KEM Supported: {MLKem.IsSupported}\");", "MLKem"));
++        assert!(!in_message("kemAlgorithm: \"ML-KEM-768\",", "ML-KEM"));
++        assert!(!in_message("Signature.getInstance(\"SHA256withRSA\");", "RSA"));
++        assert!(!in_message("Cipher.getInstance(\"RSA/ECB/OAEPWithSHA-256AndMGF1Padding\");", "RSA"));
++        assert!(!in_message("jwt.verify(token, key, { algorithms: ['RS256', 'PS256'] });", "RS256"));
++        assert!(!in_message("subprocess.run(\"openssl genrsa -out key.pem 2048\", shell=True)", "genrsa"));
++        assert!(!in_message("run(\"ssh-keygen -t ecdsa -b 256 -f id\")", "ecdsa"));
++        assert!(!in_message("os.system('openssl ecparam -name prime256v1 -genkey')", "prime256v1"));
++        assert!(!in_message("var rsa = RSA.Create(2048); // \"some text here now\"", "RSA.Create"));
++        assert!(!in_message("RUN echo 'HostCertificate /etc/ssh/ssh_host_rsa_key-cert.pub' >> /etc/ssh/sshd_config", "rsa"));
++        assert!(!in_message("\"DEK-Info: DES-EDE3-CBC\",", "DES-EDE3"));
++        assert!(!in_message("PUB_RSA = \"ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAIEA049W6geFpmsljTwfvI1UmKWWJPNFI74 user@host\"", "ssh-rsa"));
++        assert!(!in_message("echo 'KexAlgorithms +diffie-hellman-group-exchange-sha256,diffie-hellman-group14-sha1' >> sshd_config", "sha1"));
++        assert!(in_message("return newError(\"RSA-PSS verify expects *rsa.PublicKey\", ErrInvalidKeyType)", "RSA-PSS"));
++        assert!(in_message("Console.WriteLine($\"[ECC P-256 DISPATCH] Verified={u.Topic} | Alg={e.KeyExchangeAlgorithm}\");", "P-256"));
++        assert!(in_message("Console.WriteLine($\"Using RSA-2048 signing with token EXAMPLE-TOKEN for the API\");", "RSA-2048"));
++        assert!(in_message("throw new UnsupportedCurveException('Only P-256, P-384, P-521 and secp256k1 curves are accepted');", "P-256"));
++    }
++
++    #[test]
++    fn test_names() {
++        let n = |line: &str, needle: &str| in_test_name(line, line.find(needle).unwrap(), needle.len());
++        assert!(n("func TestEd25519Verify(t *testing.T) {", "Ed25519"));
++        assert!(n("    def test_ed25519_load_from_file_obj(self):", "ed25519"));
++        assert!(!n("\tfor _, data := range ed25519TestData {", "ed25519"));
++        assert!(!n("        _support(\"test_ed25519_password.key\"), b\"abc123\"", "ed25519"));
++        assert!(n("class TestMLKEM:", "MLKEM"));
++        assert!(n("    public void TestRsaSigning()", "Rsa"));
++        assert!(n("func (s *Suite) TestEd25519Sign(t *testing.T) {", "Ed25519"));
++        assert!(n("    public function testBadRSEd25519(): void", "Ed25519"));
++        assert!(!n("var latestRsaKey = RSA.Create(2048);", "RSA.Create"));
++        assert!(!n("key := ed25519.NewKeyFromSeed(seed)", "ed25519"));
++        assert!(!n("const ES256 = 'ES256';", "ES256"));
++        assert!(!n("latestRsaKey", "Rsa"));
++    }
++
++    #[test]
++    fn docstrings() {
++        let mut d = Docstrings::default();
++        let lines = [
++            (r#""""ML-KEM hybrid key exchange for SSH."#, true),
++            ("Combines ML-KEM-768 with X25519.", true),
++            (r#"""""#, true),
++            ("import os", false),
++            (r#"HOSTS = """\"#, false),
++            ("secure.example.com ssh-rsa AAAAB3Nza", false),
++            (r#"""""#, false),
++            ("def f(x):", false),
++            (r#"    """Sign with RSA-PSS.""""#, true),
++            ("    key = load(", false),
++            (r#"        """ssh-ed25519 AAAAC3Nza""")"#, false),
++            ("    r'''Raw docstring about ECDSA'''", true),
++            ("    x = 1", false),
++        ];
++        for (line, want) in lines {
++            assert_eq!(d.line(line), want, "{line}");
++        }
++    }
++
++    #[test]
++    fn one_finding_per_use() {
++        assert!(supersedes("ECDSA/ECDH P-256", "ECDSA"));
++        assert!(!supersedes("ECDSA", "ECDSA/ECDH P-256"));
++        assert!(supersedes("ECDSA P-256 (JWT ES256)", "ECDSA/ECDH P-256"));
++        assert!(!supersedes("ECDSA P-384 (JWT ES384)", "ECDSA/ECDH P-256"));
++        assert!(supersedes("RSA (JWT RS256)", "RSA"));
++        assert!(!supersedes("ECDSA/ECDH P-256", "RSA"));
++        assert!(!supersedes("ECDSA", "ECDH"));
++        assert!(!supersedes("RSA", "RSA"));
++        assert!(supersedes("X25519MLKEM768 hybrid", "ML-KEM"));
++    }
++
++    #[test]
++    fn comments() {
++        assert_eq!(comment_start("x = 1  # RSA", Comments::Hash), Some(7));
++        assert_eq!(comment_start("url = 'https://a' // RSA", Comments::Slash), Some(18));
++        assert_eq!(comment_start(" * RSA", Comments::Slash), Some(1));
++        assert_eq!(comment_start("#include <openssl/ssl.h>", Comments::Slash), None);
++    }
++}

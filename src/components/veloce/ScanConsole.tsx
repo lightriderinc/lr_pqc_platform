@@ -74,7 +74,7 @@ export default function ScanConsole({
       // The request itself failed: refused by the hosting service as too
       // large, cut off by its time limit, or a dropped connection.
       setError(
-        "The upload did not reach the scanner. The file may be larger than the hosting service accepts, or the connection dropped. Try a smaller ZIP.",
+        "The upload did not reach the scanner. Try a smaller ZIP.",
       );
     } finally {
       setScanning(false);
@@ -97,7 +97,7 @@ export default function ScanConsole({
         </label>
       ) : (
         <label className="block text-lg font-semibold text-gray-600 mb-4">
-          Upload a file to scan for vulnerabilities
+          Upload code to scan
         </label>
       )}
 
@@ -113,11 +113,16 @@ export default function ScanConsole({
       )}
 
       <div className="mt-4 flex md:flex-row flex-col gap-4 justify-between">
-        <p className="text-xs text-gray-400">
-          {completed
-            ? "Remove the file above to upload a different one, or start a new session."
-            : ACCEPT_TEXT}
-        </p>
+        <div className="text-xs text-gray-500">
+          <p>
+            {completed
+              ? "Remove the file to scan another."
+              : ACCEPT_TEXT}
+          </p>
+          <p className="mt-1">
+            Files are deleted after the scan and results are not stored. Only upload code you are allowed to share.
+          </p>
+        </div>
         {completed ? (
           <LRButton
             variant="secondary-outline"

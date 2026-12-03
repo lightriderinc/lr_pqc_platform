@@ -34,7 +34,7 @@ export default function TableShell({
             <tr>
               <td
                 colSpan={columns.length}
-                className="px-3 py-12 text-center text-sm text-gray-400"
+                className="px-3 py-12 text-center text-sm text-gray-500"
               >
                 {emptyLabel}
               </td>

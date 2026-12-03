@@ -68,6 +68,13 @@ function only<T>(values: T[]): T | null {
   return distinct.length === 1 ? distinct[0] : null;
 }
 
+/** Hash, MAC, cipher and JWT names that carry a number, such as SHA-512, sha2-256/512, HMAC-SHA384, AES-256 and RS512. */
+const NAMED_SIZES = /\b(?:sha[23]?|shake|blake2[bs]?|hmac|aes|md|hs|rs|ps|es)[-_]?\d+(?:\/\d+)*/gi;
+
+/** Words that show a number on the line is a key size: modulusLength: 512, key_size=512, -b 512, RSA.Create(512). */
+const KEY_SIZE_CONTEXT =
+  /modulus|key_?size|keysize|key_?length|keylength|key_?bits|\bbits\b|genrsa|-b\s*\d|(?:create|generate|genkey|keypair|initiali[sz]e)\w*\s*\(\s*\d/i;
+
 /** Key size or parameter set written on the line of code a finding points to. */
 function fromCode(family: string, line: string): Pick<KeyDetails, "keyBits" | "parameterSet"> | null {
   if (family === "ML-KEM") {
@@ -86,7 +93,13 @@ function fromCode(family: string, line: string): Pick<KeyDetails, "keyBits" | "p
     if (curve) return { keyBits: curve.bits, parameterSet: curve.label };
   }
   if (["RSA", "RSA/EC", "DSA", "DH"].includes(family)) {
-    const bits = only((line.match(/\b\d{3,5}\b/g) ?? []).map(Number).filter((n) => STANDARD_KEY_BITS.includes(n)));
+    // Numbers in hash and algorithm names are not key sizes: "RSA using SHA-512",
+    // "rsa-sha2-256/512" and "RS512" would otherwise read as a 512-bit RSA key.
+    const sizes = line.replace(NAMED_SIZES, " ");
+    const bits = only((sizes.match(/\b\d{3,5}\b/g) ?? []).map(Number).filter((n) => STANDARD_KEY_BITS.includes(n)));
+    // 512 is also a digest length (SHA-512, rsaSsaPss(512)): a 512-bit key only
+    // when the line clearly sets a key size, as a false 512-bit RSA key alarms.
+    if (bits === 512 && !KEY_SIZE_CONTEXT.test(sizes)) return null;
     if (bits) return { keyBits: bits, parameterSet: String(bits) };
   }
   return null;

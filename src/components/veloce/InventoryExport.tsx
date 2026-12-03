@@ -135,17 +135,16 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
     >
       <div className="space-y-6">
         <p className="text-sm text-gray-600">
-          Item 4 comes from this scan. Fill in the other items for the system. Priority and target phases follow OMB
-          M-26-15.
+          Item 4 comes from this scan; fill in the rest. Phases follow OMB M-26-15.
         </p>
         <p className="text-xs text-gray-500">
-          Not an official submission form. Details can be sensitive: save them only if your organization allows it.
+          Not an official form. Save details only if your organization allows it.
         </p>
 
         <div className="grid gap-4 md:grid-cols-2">
           <Field
             label="1. FISMA system identifier"
-            hint="An identifier only. M-23-02 says not to use names that reveal the system's function or location."
+            hint="An identifier only, not a name that reveals function or location (M-23-02)."
           >
             <input className={inputClass} value={form.fismaId} onChange={set("fismaId")} maxLength={64} />
           </Field>
@@ -230,8 +229,7 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
         <div className="space-y-2">
           <h3 className="text-sm font-semibold text-gray-800">4. Cryptographic systems: review</h3>
           <p className="text-sm text-gray-600">
-            Exclude rows or files that are not real use, such as algorithm names in text or data. Add what a code scan
-            cannot see: sign-in provider keys and server TLS.
+            Exclude rows that are not real use. Add what a code scan cannot see: sign-in provider keys and server TLS.
           </p>
           <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" checked={includeTests} onChange={(e) => setIncludeTests(e.target.checked)} />
@@ -242,7 +240,7 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
         {inv.rows.length === 0 ? (
           <p className="text-sm text-gray-500">No quantum-vulnerable cryptographic systems to report.</p>
         ) : (
-          <TableShell columns={["Algorithm", "Service", "Key length", "Occurrences", "Target phase", ""]}>
+          <TableShell columns={["Algorithm", "Service", "Key length", "Occurrences", "Target phase", <span key="actions" className="sr-only">Actions</span>]}>
             {inv.rows.map((r) => (
               <RowView
                 key={r.key}
@@ -388,8 +386,7 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
         </div>
 
         <p className="text-sm text-gray-500">
-          Nothing here is stored. Download the inventory before you leave the page: these details and this review are
-          included in the downloads.
+          Nothing is stored. Download the inventory before leaving the page; your entries are included.
         </p>
 
         <div className="flex flex-wrap justify-end gap-2">
@@ -433,7 +430,7 @@ function RowView({
       <tr>
         <td className={`${cellClass} text-gray-800`}>
           {row.algorithm}
-          {row.origin === "added" && <span className="ml-2 text-xs text-gray-400">added</span>}
+          {row.origin === "added" && <span className="ml-2 text-xs text-gray-500">added</span>}
         </td>
         <td className={cellClass}>{row.service}</td>
         <td className={cellClass}>{row.keyLength}</td>

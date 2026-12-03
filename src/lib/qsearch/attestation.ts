@@ -7,10 +7,9 @@
 // changing a single finding breaks it. Reports a person edits, such as the
 // inventory, are not signed.
 //
-// Pure: verification runs in the browser with the published public key, so
-// checking a result needs no trust in Light Rider's server.
+// Pure: the shapes and canonical bytes shared by signing (signing.ts) and any
+// later checker. Checking needs only the signed file and the public key.
 
-import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 
@@ -68,56 +67,3 @@ export const keyIdOf = (publicKey: Uint8Array) => sha256Hex(publicKey).slice(0, 
 
 /** The exact bytes that are signed. */
 export const statementBytes = (s: Statement) => encoder.encode(canonicalJson(s));
-
-const fromBase64 = (b64: string) => {
-  const raw = atob(b64);
-  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
-};
-
-export interface Verification {
-  /** All checks passed. */
-  valid: boolean;
-  signatureValid: boolean;
-  resultsUnchanged: boolean;
-  /** The result was signed with the key given for checking. */
-  knownKey: boolean;
-  statement: Statement | null;
-  /** Plain-language reason when not valid. */
-  problem: string | null;
-}
-
-/** Checks a signed result against a public key. Never throws. */
-export function verifySignedResult(file: unknown, publicKey: Uint8Array): Verification {
-  const fail = (problem: string, statement: Statement | null = null): Verification => ({
-    valid: false,
-    signatureValid: false,
-    resultsUnchanged: false,
-    knownKey: false,
-    statement,
-    problem,
-  });
-  const f = file as Partial<SignedResult>;
-  if (!f || typeof f !== "object" || f.qsearchSignedResult !== 1 || !f.attestation?.statement || "results" in f === false) {
-    return fail("This is not a signed qSearch result.");
-  }
-  const { statement, signature } = f.attestation;
-  if (statement.v !== 1 || statement.algorithm !== ALGORITHM || typeof signature !== "string") {
-    return fail("This signed result uses a format this page does not know.", statement);
-  }
-  const knownKey = statement.keyId === keyIdOf(publicKey);
-  let signatureValid = false;
-  try {
-    signatureValid = knownKey && ml_dsa65.verify(fromBase64(signature), statementBytes(statement), publicKey);
-  } catch {
-    signatureValid = false;
-  }
-  const resultsUnchanged = sha256Hex(canonicalJson(f.results)) === statement.resultsSha256;
-  const problem = !knownKey
-    ? "It was signed with a different key from the one published here (an older key, or not from qSearch)."
-    : !signatureValid
-      ? "The signature does not match: the statement was changed, or it was not signed by qSearch."
-      : !resultsUnchanged
-        ? "The signature is genuine, but the results were changed after signing."
-        : null;
-  return { valid: problem === null, signatureValid, resultsUnchanged, knownKey, statement, problem };
-}

@@ -90,9 +90,8 @@ function Result({
       {!audit.verified && (
         <div className="default-radius space-y-3 border border-amber-200 bg-amber-50 p-4 text-sm text-gray-800">
           <p>
-            <span className="font-medium">Verify that you own {audit.domain}</span> to see each host, its key exchange
-            and certificate, the email and DNS keys, and a fix plan. Until then only these counts are shown, so the
-            audit cannot be used to map someone else&apos;s systems.
+            <span className="font-medium">Verify that you own {audit.domain}</span> to see each host, its keys and a fix
+            plan. Until then only counts are shown.
           </p>
           {challenge ? (
             <>
@@ -100,8 +99,7 @@ function Result({
               <Copyable label="Name" value={challenge.name} />
               <Copyable label="Value" value={challenge.value} />
               <p className="text-xs text-gray-500">
-                DNS changes can take a few minutes to appear. The record also covers every subdomain. It proves
-                ownership for your account only, and can be removed once you are done.
+                DNS changes can take a few minutes. The record covers all subdomains and can be removed afterwards.
               </p>
             </>
           ) : (
@@ -143,7 +141,7 @@ function Result({
             ))
           ) : (
             <p className="text-gray-500">
-              No DKIM keys found under common selectors. Your mail provider can tell you the selector it uses.
+              No DKIM keys found under common selectors.
             </p>
           )}
           <p className="pt-2 font-medium">DNSSEC</p>
@@ -208,8 +206,8 @@ export default function DomainAudit() {
     <div className="mt-12">
       <SectionPanel title="Audit a domain">
         <p className="mb-4 text-sm text-gray-600">
-          Finds a domain&apos;s public hosts in certificate transparency logs and checks each one&apos;s key exchange and
-          certificate, then its email signing (DKIM) and DNSSEC keys. Nothing is sent to the hosts after the handshake.
+          Finds a domain&apos;s public hosts and checks their key exchange, certificates, email signing (DKIM) and DNSSEC.
+          Only a TLS handshake is made.
         </p>
         <form
           className="flex flex-col gap-3 sm:flex-row"

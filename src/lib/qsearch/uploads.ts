@@ -9,7 +9,7 @@
 export const MAX_UPLOAD_MB = 4;
 
 /** Shown when a file is too large: the same text in the browser and on the server. */
-export const TOO_LARGE = `Files up to ${MAX_UPLOAD_MB} MB can be scanned here. Upload one folder of the project as a smaller ZIP; Veloce Desktop scans larger projects on your own computer.`;
+export const TOO_LARGE = `Files up to ${MAX_UPLOAD_MB} MB can be scanned. Zip one folder of the project instead.`;
 
 export const SINGLE_FILE_EXTS = [
   ".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".c", ".h", ".cc", ".cpp", ".hpp",
@@ -22,4 +22,4 @@ export const SINGLE_FILE_EXTS = [
 /** For the file picker's accept attribute. */
 export const ACCEPT = [".zip", ...SINGLE_FILE_EXTS, "application/zip"].join(",");
 
-export const ACCEPT_TEXT = `A .zip of your code (up to ${MAX_UPLOAD_MB} MB), or one file: ${SINGLE_FILE_EXTS.join(" ")}`;
+export const ACCEPT_TEXT = `A .zip of your code or a single source, config, certificate or key file (up to ${MAX_UPLOAD_MB} MB).`;

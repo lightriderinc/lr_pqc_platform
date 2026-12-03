@@ -32,7 +32,7 @@ function CodeBlock({ language, text }: { language: string; text: string }) {
     }
     return (
         <div className="default-radius overflow-hidden border border-gray-200">
-            <div className="flex items-center justify-between bg-gray-100 px-3 py-1 text-xs text-gray-500">
+            <div className="flex items-center justify-between bg-gray-100 px-3 py-1 text-xs text-gray-600">
                 <span>{FORMATS[language]?.label ?? language}</span>
                 <button type="button" onClick={copy} className="font-medium text-gray-700 hover:underline">
                     {copied ? "Copied" : "Copy"}
@@ -105,8 +105,7 @@ export default function FixPlan({ findings, at }: { findings: FixFinding[]; at: 
         <SectionPanel title="Fix plan" action={<Badge>{needFix(plan.total)}</Badge>}>
             <div className="space-y-6">
                 <p className="text-sm text-gray-600">
-                    How to fix each finding, in the order to do it. Code examples were tested with the versions named; check them
-                    against your own setup before deploying.
+                    Fixes in priority order. Check code examples against your setup before deploying.
                 </p>
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
                     <input type="checkbox" checked={includeTests} onChange={(e) => setIncludeTests(e.target.checked)} />

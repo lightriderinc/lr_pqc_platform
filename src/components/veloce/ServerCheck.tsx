@@ -18,22 +18,22 @@ const VERDICT: Record<PqSupport, { label: string; variant: "ready" | "warn" | "v
   default: {
     label: "Quantum-safe key exchange",
     variant: "ready",
-    text: "Clients that offer X25519MLKEM768, as current browsers do, get a post-quantum hybrid key exchange. Traffic recorded today stays protected against a future quantum computer.",
+    text: "Post-quantum hybrid key exchange (X25519MLKEM768) is on. Traffic recorded today stays protected.",
   },
   available: {
     label: "Post-quantum supported, not chosen",
     variant: "warn",
-    text: "The server supports X25519MLKEM768 but picked a classical group when offered both. Change its group preference so post-quantum comes first.",
+    text: "X25519MLKEM768 is supported but not preferred. Put it first in the server's group list.",
   },
   none: {
     label: "Classical key exchange only",
     variant: "vulnerable",
-    text: "Traffic recorded today could be decrypted once a large quantum computer exists (harvest now, decrypt later). Enable X25519MLKEM768: OpenSSL 3.5 or later, or a CDN or load balancer that supports it.",
+    text: "Recorded traffic could be decrypted by a future quantum computer. Enable X25519MLKEM768 (OpenSSL 3.5+, or your CDN or load balancer).",
   },
   unknown: {
     label: "Post-quantum support unknown",
     variant: "neutral",
-    text: "The server chose a classical group, and the follow-up check for post-quantum support did not complete.",
+    text: "Classical key exchange chosen; post-quantum support could not be confirmed.",
   },
 };
 
@@ -81,7 +81,7 @@ function Result({ check }: { check: ServerCheckResult }) {
             <span className="font-medium">Certificate: </span>
             {quantumSafe(leaf.keyAlgorithm)
               ? `${leaf.keyAlgorithm}, a post-quantum signature.`
-              : `${leaf.keyAlgorithm}, which a quantum computer could forge. This is less urgent than key exchange: forging needs a quantum computer at the time of the attack, so replace it once your certificate authority offers post-quantum certificates.`}
+              : `${leaf.keyAlgorithm}, which a quantum computer could forge. Less urgent than key exchange: replace it when your certificate authority offers post-quantum certificates.`}
           </p>
         )}
         {!check.trusted && (
@@ -105,7 +105,7 @@ function Result({ check }: { check: ServerCheckResult }) {
             return (
               <tr key={c.fingerprint}>
                 <td className="border-b border-gray-100 px-4 py-3 text-sm text-gray-700">
-                  <span className="text-xs text-gray-400">{i === 0 ? "Server" : "Issuer"} · </span>
+                  <span className="text-xs text-gray-500">{i === 0 ? "Server" : "Issuer"} · </span>
                   {c.subject || "(no subject)"}
                 </td>
                 <td className="border-b border-gray-100 px-4 py-3 text-sm whitespace-nowrap text-gray-700">{c.keyAlgorithm}</td>
@@ -171,8 +171,8 @@ export default function ServerCheck() {
     <div className="mt-12">
       <SectionPanel title="Check a server">
         <p className="mb-4 text-sm text-gray-600">
-          Connects to a server the way a browser does and reports whether its key exchange is post-quantum, and which
-          certificates it presents. Check servers your organization runs. Nothing is sent after the handshake.
+          Checks whether a server uses post-quantum key exchange and lists its certificates. Only check servers your
+          organization runs.
         </p>
         <form
           className="flex flex-col gap-3 sm:flex-row"

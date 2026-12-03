@@ -1,0 +1,726 @@
+{
+ "scanner": "qSearch 1.5.0, sha256 b611c2b729bd02377823b51c8ab4480d5185383f775fa3a8067cd75b35cef9cf",
+ "note": "Sample B: fresh random sample drawn after the fixes (findings byte-identical to this build), seed 20261203, 10 counted findings per project, none from sample A",
+ "items": [
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/mod.rs",
+   "line": "122",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/rsa.rs",
+   "line": "145",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/aws_lc/rsa.rs",
+   "line": "125",
+   "algorithm": "RSA (JWT PS384)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/algorithms.rs",
+   "line": "55",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/aws_lc/mod.rs",
+   "line": "116",
+   "algorithm": "RSA (JWT PS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/mod.rs",
+   "line": "74",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/jwk.rs",
+   "line": "349",
+   "algorithm": "ECDSA/ECDH P-521",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/algorithms.rs",
+   "line": "101",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/mod.rs",
+   "line": "124",
+   "algorithm": "RSA (JWT PS384)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/eddsa/mod.rs",
+   "line": "112",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519.go",
+   "line": "20",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_pss_test.go",
+   "line": "38",
+   "algorithm": "RSA (JWT PS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./test/sample_key.pub",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_pss.go",
+   "line": "31",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_pss.go",
+   "line": "48",
+   "algorithm": "RSA (JWT PS384)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ecdsa_test.go",
+   "line": "22",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "not-use",
+   "reason": "Go test-case title string (\"Basic ES256\")"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ecdsa.go",
+   "line": "111",
+   "algorithm": "ECDSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519.go",
+   "line": "40",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ecdsa_test.go",
+   "line": "49",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519_test.go",
+   "line": "38",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "identifier name only (ed25519TestData)"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Builder/JwtBuilderEncodeTests.cs",
+   "line": "378",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/WycheproofTests.cs",
+   "line": "254",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/RSAlgorithmFactory.cs",
+   "line": "45",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/RSAlgorithmFactory.cs",
+   "line": "58",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Models/TestData.cs",
+   "line": "121",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Builder/JwtBuilderDecodeTests.cs",
+   "line": "58",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/ECDSAAlgorithmTests.cs",
+   "line": "123",
+   "algorithm": "ECDSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/HMACSHAAlgorithmFactory.cs",
+   "line": "24",
+   "algorithm": "ECDSA P-521 (JWT ES512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/JwtAlgorithmName.cs",
+   "line": "61",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/ECDSAAlgorithmTests.cs",
+   "line": "126",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwt_spec.rb",
+   "line": "172",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "383",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./lib/jwt/jwk/ec.rb",
+   "line": "117",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwt_spec.rb",
+   "line": "354",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./lib/jwt/jwk/ec.rb",
+   "line": "232",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/token_spec.rb",
+   "line": "51",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwa/hmac_spec.rb",
+   "line": "168",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "sample OpenSSH key strings in a spec checking HMAC rejects them"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwt_spec.rb",
+   "line": "371",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwt_spec.rb",
+   "line": "93",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwt_spec.rb",
+   "line": "353",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/EcSignatureAlgorithm.java",
+   "line": "117",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/ES512.pkcs8.pem",
+   "line": "16",
+   "algorithm": "ECDSA/ECDH P-521",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/StandardCurves.java",
+   "line": "33",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+   "line": "78",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/X448.pub.pem",
+   "line": "16",
+   "algorithm": "X448",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+   "line": "80",
+   "algorithm": "RSA (JWT PS384)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+   "line": "80",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+   "line": "617",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/StandardSecureDigestAlgorithms.java",
+   "line": "43",
+   "algorithm": "RSA (JWT PS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./tdjar/src/test/java/io/jsonwebtoken/all/JavaReadmeTest.java",
+   "line": "367",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/openssl.h",
+   "line": "197",
+   "algorithm": "wolfSSL",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./.github/workflows/ci.yml",
+   "line": "1097",
+   "algorithm": "wolfSSL",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./cmake/FindWolfSSL.cmake",
+   "line": "49",
+   "algorithm": "wolfSSL",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/openssl.c",
+   "line": "2156",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/openssl.c",
+   "line": "1595",
+   "algorithm": "DSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/version.c",
+   "line": "143",
+   "algorithm": "RC4",
+   "verdict": "not-use",
+   "reason": "feature-report label (\"RC4:\" on/off string in version.c)"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/kex.c",
+   "line": "2826",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/test_auth_pubkey_ok_ed25519_pkcs8.c",
+   "line": "10",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/mbedtls.h",
+   "line": "207",
+   "algorithm": "Mbed TLS",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/test_auth_pubkey_ok_ecdsa_openssh_signed.c",
+   "line": "11",
+   "algorithm": "wolfSSL",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/wrong_alg.tests.js",
+   "line": "37",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/jwt.hs.tests.js",
+   "line": "12",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/jwt.asymmetric_signing.tests.js",
+   "line": "20",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/schema.tests.js",
+   "line": "31",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/verify.tests.js",
+   "line": "288",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/sign.js",
+   "line": "135",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/validateAsymmetricKey.tests.js",
+   "line": "26",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/schema.tests.js",
+   "line": "23",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/schema.tests.js",
+   "line": "25",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/verify.tests.js",
+   "line": "16",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_hostkeys.py",
+   "line": "117",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/rsakey.py",
+   "line": "89",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/transport.py",
+   "line": "217",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/kex_mlkem.py",
+   "line": "60",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/transport.py",
+   "line": "33",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_transport.py",
+   "line": "1228",
+   "algorithm": "ECDSA/ECDH P-521",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/kex_ecdh_nist.py",
+   "line": "12",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_pkey.py",
+   "line": "51",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_packetizer.py",
+   "line": "27",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/kex_mlkem.py",
+   "line": "190",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/EC.php",
+   "line": "538",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/File/X509/PFXTest.php",
+   "line": "141",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/EC/Formats/Keys/JWK.php",
+   "line": "107",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/RSA.php",
+   "line": "543",
+   "algorithm": "SHA-1",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Net/SSH2.php",
+   "line": "1683",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/File/X509/X509Test.php",
+   "line": "644",
+   "algorithm": "SHA-1",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/EC/Formats/Keys/PKCS8.php",
+   "line": "262",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/RSA/ModeTest.php",
+   "line": "266",
+   "algorithm": "SHA-1",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/Common/Formats/Keys/PuTTY.php",
+   "line": "308",
+   "algorithm": "SHA-1",
+   "verdict": "use",
+   "reason": ""
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/RSA/LoadKeyTest.php",
+   "line": "229",
+   "algorithm": "RSA-1024",
+   "verdict": "use",
+   "reason": ""
+  }
+ ]
+}

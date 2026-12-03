@@ -49,7 +49,9 @@ function byService(service: string, establish: Primitive): Primitive {
   const establishes = /key establishment|encrypted connection|encrypt/i.test(service);
   if (signs && !establishes) return "signature";
   if (establishes && !signs) return establish;
-  return "unknown";
+  // Both uses, or not stated: a public-key algorithm, as IBM's Sonar
+  // Cryptography plugin (the output AQtive Guard validated) writes it.
+  return "pke";
 }
 
 const info = (family: string, primitive: Primitive, rest: Partial<AlgorithmInfo> = {}): AlgorithmInfo => ({
@@ -101,7 +103,7 @@ export function describeAlgorithm(name: string, service = "", found: { keyBits?:
   }
   if (/^RSA\/EC/i.test(n)) {
     // Library key generation that may be RSA or EC; keep what the code showed.
-    return info("RSA/EC", "unknown", { keyBits: found.keyBits ?? null, parameterSet: found.parameterSet ?? null, quantumLevel: 0 });
+    return info("RSA/EC", "pke", { keyBits: found.keyBits ?? null, parameterSet: found.parameterSet ?? null, quantumLevel: 0 });
   }
   if (/^Ed25519/i.test(n)) return info("Ed25519", "signature", { keyBits: 256, curve: "other/Ed25519", quantumLevel: 0 });
   if (/^Ed448/i.test(n)) return info("Ed448", "signature", { keyBits: 456, curve: "other/Ed448", quantumLevel: 0 });
@@ -119,6 +121,7 @@ export function describeAlgorithm(name: string, service = "", found: { keyBits?:
   if (/^3DES|^TDEA|^Triple/i.test(n)) return info("3DES", "block-cipher", { keyBits: 168, quantumLevel: 0 });
   if (/^DES$/i.test(n)) return info("DES", "block-cipher", { keyBits: 56, quantumLevel: 0 });
   if (/^RC4/i.test(n)) return info("RC4", "stream-cipher", { quantumLevel: 0 });
+  if (/^RC2$/i.test(n)) return info("RC2", "block-cipher", { quantumLevel: 0 });
   if (/^MD5|^MD4/i.test(n)) return info(n.slice(0, 3).toUpperCase(), "hash", { quantumLevel: 0 });
   if (/^SHA-?1$/i.test(n)) return info("SHA-1", "hash", { quantumLevel: 0 });
   return null;

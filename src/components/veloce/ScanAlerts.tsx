@@ -36,16 +36,17 @@ export default function ScanAlerts({ findings, at }: { findings: Finding[]; at: 
       {keys.length > 0 && (
         <Alert
           title={`${keys.length} ${keys.length === 1 ? "file contains" : "files contain"} a private key`}
-          text="Anyone who can read this code can use these keys. Replace them, then remove them from the repository and its history. Keys in test files are usually safe only if they were never used anywhere else."
+          text="Anyone with this code can use these keys. Replace them and remove them from the repository history."
           items={keys}
         />
       )}
       {expired.length > 0 && (
         <Alert
           title={`${expired.length} expired ${expired.length === 1 ? "certificate" : "certificates"}`}
-          text="These certificates had expired when the scan ran. Anything still relying on them will fail to connect or verify."
+          text="Anything still using these will fail to connect or verify."
           items={expired.map(
-            (f) => `${f.certificate?.subject || f.asset}, expired ${new Date(f.certificate!.notValidAfter).toLocaleDateString()}`,
+            (f) =>
+              `${f.certificate?.subject || f.asset}, expired ${new Date(f.certificate!.notValidAfter).toLocaleDateString()}${isTestPath(f.asset) ? " (test file)" : ""}`,
           )}
         />
       )}
