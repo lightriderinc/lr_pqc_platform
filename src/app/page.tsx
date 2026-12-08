@@ -1,37 +1,34 @@
+import DashboardFooterLinks from "@/components/dashboard/DashboadFooterLinks";
+import WelcomePage from "@/components/WelcomePage";
+import { getSession } from "@/lib/auth/session";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
 // Dashboard shell — Veloce's FIPS/PQC runtime view. Empty boxes/cards/modal
 // awaiting live agent data.
-export default function Home() {
-  redirect("/qsearch");
-  // return (
-  //   <div className="animate-fade-in-up">
-  //     <h1 className="text-2xl font-semibold">Dashboard</h1>
-  //     <p className="mb-12 text-sm text-gray-600">
-  //       Light Rider post-quantum cryptography platform.
-  //     </p>
-  //     <h2 className="mb-4 text-xl font-semibold text-gray-600">
-  //       Cryptographic runtime
-  //     </h2>
-  //     <div className="grid gap-4">
-  //       <FipsAssuranceHero />
+export default async function Home() {
+  const { isAuthenticated } = await getSession();
 
-  //       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-  //         <StatCard
-  //           label="Approved mode"
-  //           sub="Awaiting live status"
-  //           accent="warn"
-  //         />
-  //         <StatCard label="FIPS module" sub="Certificate and version" />
-  //         <StatCard label="Entropy" sub="Fail-closed source health" />
-  //         <StatCard label="PQC provider" sub="ML-KEM-768 + ML-DSA-65" />
-  //       </div>
+  if (isAuthenticated) {
+    redirect("/qsearch");
+  } else {
+    return (
+      <div className="flex flex-col h-full justify-between animate-fade-in-up">
+        <Image
+          src="/LR-grid-bg.svg"
+          alt=""
+          aria-hidden="true"
+          width={3815}
+          height={2770}
+          className="pointer-events-none select-none hidden xl:block absolute right-0 top-14 -z-10 h-full min-h-[800px] w-auto opacity-75"
+        />
 
-  //       <div className="grid gap-8 xl:gap-4 xl:grid-cols-2">
-  //         <ValidationComponentsPanel />
-  //         <BuildIdentityPanel />
-  //       </div>
-  //     </div>
-  //   </div>
-  // );
+        <WelcomePage />
+
+        <div className="flex flex-row gap-3 w-full justify-end pt-6 pb-2">
+          <DashboardFooterLinks />
+        </div>
+      </div>
+    );
+  }
 }

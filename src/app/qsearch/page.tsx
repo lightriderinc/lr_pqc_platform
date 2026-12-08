@@ -7,6 +7,7 @@ import ServerCheck from "@/components/veloce/ServerCheck";
 import { useState } from "react";
 
 export default function QSearchPage() {
+  
   const [result, setResult] = useState<ScanResult | null>(null);
   // Each new result gets fresh table state (page, filters).
   const [run, setRun] = useState(0);
