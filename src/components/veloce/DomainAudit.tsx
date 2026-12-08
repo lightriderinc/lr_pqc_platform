@@ -73,6 +73,12 @@ function Result({
             <span className="font-medium">Verify that you own {audit.domain}</span> to see each host, its keys and a fix
             plan. Until then only counts are shown.
           </p>
+          {challenge && audit.verifyHint && (
+            <p className="default-radius border border-amber-300 bg-white px-3 py-2 text-gray-800">
+              <span className="font-medium">Ownership check: </span>
+              {audit.verifyHint}
+            </p>
+          )}
           {challenge ? (
             <>
               <p>Add this DNS TXT record at your DNS provider, then run the audit again:</p>
