@@ -2,6 +2,7 @@ import { handleSignIn } from "@/app/actions/auth";
 import SignIn from "@/app/sign-in";
 import { FaFileCode } from "react-icons/fa";
 import { HiMiniSquare3Stack3D } from "react-icons/hi2";
+import WelcomeMigrationAnimation from "./ui/WelcomeMigrationAnimation";
 import WelcomePageCard from "./WelcomePageCard";
 
 export default function WelcomePage() {
@@ -18,7 +19,7 @@ export default function WelcomePage() {
               <div className="flex flex-col xl:justify-center w-full">
                 <div className="flex flex-col mb-8">
                   <h2 className="font-semibold text-gray-500 text-2xl mb-2">
-                    Get quantum-backed randomness, today.
+                    Get post-quantum security, today.
                   </h2>
                   {/* <p>
                   Run circuits on quantum processors and simulators from{" "}
@@ -48,7 +49,7 @@ export default function WelcomePage() {
                 </div>
               </div>
               <div className="flex w-full xl:justify-center xl:hidden xl:items-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.25)]">
-                <p > animation room</p>
+                <WelcomeMigrationAnimation />
               </div>
             </div>
             <div>
@@ -58,23 +59,24 @@ export default function WelcomePage() {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-row gap-3">
                   <WelcomePageCard
-                    href="/sources"
-                    title="Explore available sources"
+                    href="/applications"
+                    title="Explore post-quantum security applications"
                     icon={HiMiniSquare3Stack3D}
-                    description="Sources and pools available for entropy extraction."
+                    description="Post-quantum security applications and tools."
                   />
                   <WelcomePageCard
-                    href="/developers"
+                    href="https://docs.lightriderinc.com/"
                     title="SDK documentation"
+                    external
                     icon={FaFileCode}
-                    description="Request entropy for your development workflow."
+                    description="Discover vulnerabilities and how to protect against future quantum threats."
                   />
                 </div>
               </div>
             </div>
           </div>
           <div className="hidden xl:flex w-full xl:justify-center  xl:items-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.25)]">
-            <p> animation room</p>
+            <WelcomeMigrationAnimation />
           </div>
         </div>
       </main>

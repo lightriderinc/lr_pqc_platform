@@ -1,0 +1,32 @@
+"use client";
+
+import DomainAudit from "@/components/veloce/DomainAudit";
+import ScanConsole, { type ScanResult } from "@/components/veloce/ScanConsole";
+import ScanResults from "@/components/veloce/ScanResults";
+import ServerCheck from "@/components/veloce/ServerCheck";
+import { useState } from "react";
+
+export default function QSearch() {
+  const [result, setResult] = useState<ScanResult | null>(null);
+  // Each new result gets fresh table state (page, filters).
+  const [run, setRun] = useState(0);
+  const show = (r: ScanResult | null) => {
+    setResult(r);
+    setRun((n) => n + 1);
+  };
+
+  return (
+    <div className="animate-fade-in-up">
+      <h1 className="text-2xl font-semibold">qSearch discovery</h1>
+      <p className="mb-12 text-sm text-gray-600">
+        Discover quantum-vulnerable cryptography across a codebase.
+      </p>
+      <div className="mb-8">
+        <ScanConsole onResult={show} onReset={() => show(null)} />
+      </div>
+      <ScanResults key={run} result={result} />
+      <DomainAudit />
+      <ServerCheck />
+    </div>
+  );
+}

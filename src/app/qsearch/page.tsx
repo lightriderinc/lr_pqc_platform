@@ -1,33 +1,9 @@
-"use client";
+import QSearch from "@/components/veloce/QSearch";
+import WelcomeScreen from "@/components/WelcomeScreen";
+import { getSession } from "@/lib/auth/session";
 
-import DomainAudit from "@/components/veloce/DomainAudit";
-import ScanConsole, { type ScanResult } from "@/components/veloce/ScanConsole";
-import ScanResults from "@/components/veloce/ScanResults";
-import ServerCheck from "@/components/veloce/ServerCheck";
-import { useState } from "react";
+export default async function QSearchPage() {
+  const { isAuthenticated } = await getSession();
 
-export default function QSearchPage() {
-  
-  const [result, setResult] = useState<ScanResult | null>(null);
-  // Each new result gets fresh table state (page, filters).
-  const [run, setRun] = useState(0);
-  const show = (r: ScanResult | null) => {
-    setResult(r);
-    setRun((n) => n + 1);
-  };
-
-  return (
-    <div className="animate-fade-in-up">
-      <h1 className="text-2xl font-semibold">qSearch discovery</h1>
-      <p className="mb-12 text-sm text-gray-600">
-        Discover quantum-vulnerable cryptography across a codebase.
-      </p>
-      <div className="mb-8">
-        <ScanConsole onResult={show} onReset={() => show(null)} />
-      </div>
-      <ScanResults key={run} result={result} />
-      <DomainAudit />
-      <ServerCheck />
-    </div>
-  );
+  return isAuthenticated ? <QSearch /> : <WelcomeScreen />;
 }
