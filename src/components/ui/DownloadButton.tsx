@@ -2,6 +2,7 @@
 
 import { MdFileDownload } from "react-icons/md";
 import LRButton from "@/components/ui/LRButton";
+import { downloadFile } from "@/lib/download";
 
 interface DownloadButtonProps {
   /** File contents. */
@@ -23,13 +24,7 @@ export default function DownloadButton({
   label = "Download",
 }: DownloadButtonProps) {
   function handleDownload() {
-    const blob = new Blob([value], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadFile(value, filename, mimeType);
   }
 
   return (

@@ -4,12 +4,15 @@ import { runServerCheck, type ServerCheckResult } from "@/app/qsearch/actions";
 import Badge from "@/components/ui/Badge";
 import DownloadButton from "@/components/ui/DownloadButton";
 import LRButton from "@/components/ui/LRButton";
-import SectionPanel from "@/components/ui/SectionPanel";
 import TableShell from "@/components/ui/TableShell";
 import { buildCbom } from "@/lib/qsearch/cbom";
 import type { PqSupport } from "@/lib/qsearch/serverCheck";
 import { useMemo, useState } from "react";
-import { MdLanguage } from "react-icons/md";
+import { MdDns } from "react-icons/md";
+import HostField from "./HostField";
+import ToolError from "./ToolError";
+import ToolNote from "./ToolNote";
+import { ToolBox } from "./ToolPanel";
 
 /** Ports offered in the picker; the server accepts the same list. */
 const PORTS = [443, 8443, 4443, 9443, 6443, 465, 636, 853, 993, 995, 5061];
@@ -67,7 +70,7 @@ function Result({ check }: { check: ServerCheckResult }) {
   );
 
   return (
-    <div className="mt-4 space-y-4">
+    <div className="space-y-4">
       <div className="default-radius space-y-2 border border-gray-100 bg-white p-4">
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono text-lg font-semibold text-gray-900">
@@ -168,12 +171,8 @@ export default function ServerCheck() {
   }
 
   return (
-    <div className="mt-12">
-      <SectionPanel title="Check a server">
-        <p className="mb-4 text-sm text-gray-600">
-          Checks whether a server uses post-quantum key exchange and lists its certificates. Only check servers your
-          organization runs.
-        </p>
+    <>
+      <ToolBox>
         <form
           className="flex flex-col gap-3 sm:flex-row"
           onSubmit={(e) => {
@@ -181,21 +180,12 @@ export default function ServerCheck() {
             check();
           }}
         >
-          <input
-            type="text"
-            value={host}
-            onChange={(e) => setHost(e.target.value)}
-            placeholder="example.com"
-            aria-label="Hostname"
-            autoComplete="off"
-            spellCheck={false}
-            className="default-radius flex-1 border border-gray-200 bg-white px-3 py-2 font-mono text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-300"
-          />
+          <HostField value={host} onChange={(e) => setHost(e.target.value)} aria-label="Hostname" />
           <select
             value={port}
             onChange={(e) => setPort(Number(e.target.value))}
             aria-label="Port"
-            className="default-radius cursor-pointer border border-gray-200 bg-white px-2 py-2 text-sm text-gray-800"
+            className="default-radius cursor-pointer border border-gray-200 bg-white px-2 py-2 text-sm text-gray-800 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--brand-primary)]"
           >
             {PORTS.map((p) => (
               <option key={p} value={p}>
@@ -203,17 +193,14 @@ export default function ServerCheck() {
               </option>
             ))}
           </select>
-          <LRButton type="submit" disabled={!host.trim() || checking} icon={<MdLanguage className="text-lg" />}>
+          <LRButton type="submit" disabled={!host.trim() || checking} icon={<MdDns className="text-lg" />}>
             {checking ? "Checking…" : "Check"}
           </LRButton>
         </form>
-        {error && (
-          <p className="mt-3 text-sm text-red-600" role="alert">
-            {error}
-          </p>
-        )}
-        {result && <Result key={`${result.host}:${result.port}:${result.checkedAt}`} check={result} />}
-      </SectionPanel>
-    </div>
+        <ToolNote>Only check servers your organization runs. Nothing is stored.</ToolNote>
+        {error && <ToolError>{error}</ToolError>}
+      </ToolBox>
+      {result && <Result key={`${result.host}:${result.port}:${result.checkedAt}`} check={result} />}
+    </>
   );
 }

@@ -1,10 +1,8 @@
 "use client";
 
-import Badge from "@/components/ui/Badge";
 import AutoFill from "./AutoFill";
 import DownloadButton from "@/components/ui/DownloadButton";
 import LRButton from "@/components/ui/LRButton";
-import SectionPanel from "@/components/ui/SectionPanel";
 import TableShell from "@/components/ui/TableShell";
 import {
   ADDABLE_ALGORITHMS,
@@ -129,18 +127,195 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
   }
 
   return (
-    <SectionPanel
-      title="Cryptographic inventory (OMB M-23-02 data items)"
-      action={<Badge>{inv.rows.length} quantum-vulnerable cryptographic {inv.rows.length === 1 ? "system" : "systems"}</Badge>}
-    >
-      <div className="space-y-6">
-        <p className="text-sm text-gray-600">
-          Item 4 comes from this scan; fill in the rest. Phases follow OMB M-26-15.
-        </p>
-        <p className="text-xs text-gray-500">
-          Not an official form. Save details only if your organization allows it.
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <p className="font-medium text-gray-800">
+            {inv.rows.length} quantum-vulnerable {inv.rows.length === 1 ? "system" : "systems"} to report
+          </p>
+          <p className="text-sm text-gray-600">
+            The OMB M-23-02 inventory for federal systems. Item 4 comes from this scan; fill in the rest.
+          </p>
+          <p className="text-xs text-gray-500">
+            Not an official form. Nothing is stored, so download before leaving the page.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <DownloadButton
+            label="CSV"
+            value={inventoryCsv(inv, system, at, source)}
+            filename={`${fileStem}.csv`}
+            mimeType="text/csv"
+          />
+          <DownloadButton
+            label="JSON"
+            value={inventoryJson(inv, system, at, source)}
+            filename={`${fileStem}.json`}
+            mimeType="application/json"
+          />
+        </div>
+      </div>
 
+      <div className="space-y-2">
+        <h3 className="text-sm font-semibold text-gray-800">4. Cryptographic systems found</h3>
+        <p className="text-sm text-gray-600">
+          Exclude rows that are not real use. Add what a code scan cannot see: sign-in provider keys and server TLS.
+        </p>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+          <input type="checkbox" checked={includeTests} onChange={(e) => setIncludeTests(e.target.checked)} />
+          Include test files (left out by default: M-23-02 covers cryptography in active use)
+        </label>
+      </div>
+
+      {inv.rows.length === 0 ? (
+        <p className="text-sm text-gray-500">No quantum-vulnerable cryptographic systems to report.</p>
+      ) : (
+        <TableShell columns={["Algorithm", "Service", "Key length", "Occurrences", "Target phase", <span key="actions" className="sr-only">Actions</span>]}>
+          {inv.rows.map((r) => (
+            <RowView
+              key={r.key}
+              row={r}
+              open={openRow === r.key}
+              onToggle={() => setOpenRow(openRow === r.key ? null : r.key)}
+              onExcludeRow={() =>
+                startExclusion({ kind: "row", target: r.key, label: `${r.algorithm}, ${r.service}, ${r.keyLength}` })
+              }
+              onExcludeFile={(file) => startExclusion({ kind: "file", target: file, label: `every finding in ${file}` })}
+              onRemove={() => removeAdded(r)}
+            />
+          ))}
+        </TableShell>
+      )}
+
+      {pending && (
+        <div className="default-radius space-y-3 border border-amber-200 bg-amber-50 p-4">
+          <p className="text-sm font-medium text-gray-800">Exclude {pending.label}</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field label="Reason">
+              <select className={inputClass} value={reason} onChange={(e) => setReason(e.target.value as Exclusion["reason"])}>
+                {EXCLUDE_REASONS.map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Note (optional)">
+              <input
+                className={inputClass}
+                value={reasonNote}
+                onChange={(e) => setReasonNote(e.target.value)}
+                maxLength={300}
+              />
+            </Field>
+          </div>
+          <div className="flex gap-2">
+            <LRButton type="button" variant="secondary-outline" onClick={confirmExclusion}>
+              Exclude
+            </LRButton>
+            <LRButton type="button" variant="secondary-outline" onClick={() => setPending(null)}>
+              Cancel
+            </LRButton>
+          </div>
+        </div>
+      )}
+
+      {inv.excluded.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-gray-800">Excluded ({inv.excluded.length})</h3>
+          <ul className="space-y-1 text-sm">
+            {inv.excluded.map((r) => {
+              const kind = r.key.startsWith("file:") ? "file" : "row";
+              const target = kind === "file" ? r.key.slice("file:".length) : r.key;
+              return (
+                <li key={r.key} className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 py-2">
+                  <span className="min-w-0 text-gray-700">
+                    {kind === "file" ? (
+                      <span className="break-all font-mono text-xs">{target}</span>
+                    ) : (
+                      `${r.algorithm}, ${r.service}, ${r.keyLength}`
+                    )}
+                    <span className="text-gray-500">
+                      {" "}
+                      · {r.occurrences} {r.occurrences === 1 ? "finding" : "findings"} · {r.reason}
+                    </span>
+                  </span>
+                  <LRButton type="button" variant="secondary-outline" onClick={() => restore(kind, target)}>
+                    Restore
+                  </LRButton>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      <div className="default-radius space-y-3 border border-gray-100 p-4">
+        <h3 className="text-sm font-semibold text-gray-800">Add cryptography the scan cannot see</h3>
+        <AutoFill
+          onAdd={(rows) => {
+            // Rows already in the inventory are not added twice.
+            const have = new Set(review.additions.map((a) => JSON.stringify([a.algorithm, a.service, a.keyLength, a.source])));
+            const fresh = rows.filter((r) => !have.has(JSON.stringify([r.algorithm, r.service, r.keyLength, r.source])));
+            changeReview({ ...review, additions: [...review.additions, ...fresh] });
+          }}
+        />
+        <p className="pt-2 text-sm text-gray-600">Or add by hand:</p>
+        <div className="grid gap-3 md:grid-cols-3">
+          <Field label="Algorithm">
+            <select
+              className={inputClass}
+              value={adding.algorithm}
+              onChange={(e) => setAdding({ ...adding, algorithm: e.target.value })}
+            >
+              {ADDABLE_ALGORITHMS.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Service">
+            <select
+              className={inputClass}
+              value={adding.service}
+              onChange={(e) => setAdding({ ...adding, service: e.target.value })}
+            >
+              {SERVICES.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Key length">
+            <input
+              className={inputClass}
+              value={adding.keyLength}
+              onChange={(e) => setAdding({ ...adding, keyLength: e.target.value })}
+              placeholder="2048 bits, P-256…"
+              maxLength={40}
+            />
+          </Field>
+          <div className="md:col-span-2">
+            <Field label="Where it is used" hint="Required. For example: Logto sign-in tokens, or tls://api.example.com:443.">
+              <input
+                className={inputClass}
+                value={adding.source}
+                onChange={(e) => setAdding({ ...adding, source: e.target.value })}
+                maxLength={200}
+              />
+            </Field>
+          </div>
+          <Field label="Note (optional)">
+            <input
+              className={inputClass}
+              value={adding.note}
+              onChange={(e) => setAdding({ ...adding, note: e.target.value })}
+              maxLength={300}
+            />
+          </Field>
+        </div>
+        <LRButton type="button" variant="secondary-outline" onClick={addRow} disabled={!adding.source.trim()}>
+          Add to inventory
+        </LRButton>
+      </div>
+      <div className="space-y-4 border-t border-gray-100 pt-6">
+        <h3 className="text-sm font-semibold text-gray-800">System details</h3>
         <div className="grid gap-4 md:grid-cols-2">
           <Field
             label="1. FISMA system identifier"
@@ -220,191 +395,13 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
         <div className="space-y-1 text-sm">
           <p className={priority ? "font-medium text-red-700" : "text-gray-700"}>
             {priority
-              ? "Priority under M-26-15: migrate key establishment to post-quantum by the end of 2030, and signatures in 2031."
-              : "Not a priority system under M-26-15 on these details: full migration is due by 2035."}
+              ? "Priority under OMB M-26-15: move key exchange to post-quantum by the end of 2030, and signatures in 2031."
+              : "Not a priority system under OMB M-26-15: full migration is due by 2035."}
           </p>
           {missing.length > 0 && <p className="text-amber-700">Still needed: {missing.join(", ")}.</p>}
         </div>
-
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-gray-800">4. Cryptographic systems: review</h3>
-          <p className="text-sm text-gray-600">
-            Exclude rows that are not real use. Add what a code scan cannot see: sign-in provider keys and server TLS.
-          </p>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" checked={includeTests} onChange={(e) => setIncludeTests(e.target.checked)} />
-            Include test files (left out by default: M-23-02 covers cryptography in active use)
-          </label>
-        </div>
-
-        {inv.rows.length === 0 ? (
-          <p className="text-sm text-gray-500">No quantum-vulnerable cryptographic systems to report.</p>
-        ) : (
-          <TableShell columns={["Algorithm", "Service", "Key length", "Occurrences", "Target phase", <span key="actions" className="sr-only">Actions</span>]}>
-            {inv.rows.map((r) => (
-              <RowView
-                key={r.key}
-                row={r}
-                open={openRow === r.key}
-                onToggle={() => setOpenRow(openRow === r.key ? null : r.key)}
-                onExcludeRow={() =>
-                  startExclusion({ kind: "row", target: r.key, label: `${r.algorithm}, ${r.service}, ${r.keyLength}` })
-                }
-                onExcludeFile={(file) => startExclusion({ kind: "file", target: file, label: `every finding in ${file}` })}
-                onRemove={() => removeAdded(r)}
-              />
-            ))}
-          </TableShell>
-        )}
-
-        {pending && (
-          <div className="default-radius space-y-3 border border-amber-200 bg-amber-50 p-4">
-            <p className="text-sm font-medium text-gray-800">Exclude {pending.label}</p>
-            <div className="grid gap-3 md:grid-cols-2">
-              <Field label="Reason">
-                <select className={inputClass} value={reason} onChange={(e) => setReason(e.target.value as Exclusion["reason"])}>
-                  {EXCLUDE_REASONS.map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Note (optional)">
-                <input
-                  className={inputClass}
-                  value={reasonNote}
-                  onChange={(e) => setReasonNote(e.target.value)}
-                  maxLength={300}
-                />
-              </Field>
-            </div>
-            <div className="flex gap-2">
-              <LRButton type="button" variant="secondary-outline" onClick={confirmExclusion}>
-                Exclude
-              </LRButton>
-              <LRButton type="button" variant="secondary-outline" onClick={() => setPending(null)}>
-                Cancel
-              </LRButton>
-            </div>
-          </div>
-        )}
-
-        {inv.excluded.length > 0 && (
-          <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-gray-800">Excluded ({inv.excluded.length})</h3>
-            <ul className="space-y-1 text-sm">
-              {inv.excluded.map((r) => {
-                const kind = r.key.startsWith("file:") ? "file" : "row";
-                const target = kind === "file" ? r.key.slice("file:".length) : r.key;
-                return (
-                  <li key={r.key} className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 py-2">
-                    <span className="min-w-0 text-gray-700">
-                      {kind === "file" ? (
-                        <span className="break-all font-mono text-xs">{target}</span>
-                      ) : (
-                        `${r.algorithm}, ${r.service}, ${r.keyLength}`
-                      )}
-                      <span className="text-gray-500">
-                        {" "}
-                        · {r.occurrences} {r.occurrences === 1 ? "finding" : "findings"} · {r.reason}
-                      </span>
-                    </span>
-                    <LRButton type="button" variant="secondary-outline" onClick={() => restore(kind, target)}>
-                      Restore
-                    </LRButton>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
-
-        <div className="default-radius space-y-3 border border-gray-100 p-4">
-          <h3 className="text-sm font-semibold text-gray-800">Add cryptography the scan cannot see</h3>
-          <AutoFill
-            onAdd={(rows) => {
-              // Rows already in the inventory are not added twice.
-              const have = new Set(review.additions.map((a) => JSON.stringify([a.algorithm, a.service, a.keyLength, a.source])));
-              const fresh = rows.filter((r) => !have.has(JSON.stringify([r.algorithm, r.service, r.keyLength, r.source])));
-              changeReview({ ...review, additions: [...review.additions, ...fresh] });
-            }}
-          />
-          <p className="pt-2 text-sm text-gray-600">Or add by hand:</p>
-          <div className="grid gap-3 md:grid-cols-3">
-            <Field label="Algorithm">
-              <select
-                className={inputClass}
-                value={adding.algorithm}
-                onChange={(e) => setAdding({ ...adding, algorithm: e.target.value })}
-              >
-                {ADDABLE_ALGORITHMS.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Service">
-              <select
-                className={inputClass}
-                value={adding.service}
-                onChange={(e) => setAdding({ ...adding, service: e.target.value })}
-              >
-                {SERVICES.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Key length">
-              <input
-                className={inputClass}
-                value={adding.keyLength}
-                onChange={(e) => setAdding({ ...adding, keyLength: e.target.value })}
-                placeholder="2048 bits, P-256…"
-                maxLength={40}
-              />
-            </Field>
-            <div className="md:col-span-2">
-              <Field label="Where it is used" hint="Required. For example: Logto sign-in tokens, or tls://api.example.com:443.">
-                <input
-                  className={inputClass}
-                  value={adding.source}
-                  onChange={(e) => setAdding({ ...adding, source: e.target.value })}
-                  maxLength={200}
-                />
-              </Field>
-            </div>
-            <Field label="Note (optional)">
-              <input
-                className={inputClass}
-                value={adding.note}
-                onChange={(e) => setAdding({ ...adding, note: e.target.value })}
-                maxLength={300}
-              />
-            </Field>
-          </div>
-          <LRButton type="button" variant="secondary-outline" onClick={addRow} disabled={!adding.source.trim()}>
-            Add to inventory
-          </LRButton>
-        </div>
-
-        <p className="text-sm text-gray-500">
-          Nothing is stored. Download the inventory before leaving the page; your entries are included.
-        </p>
-
-        <div className="flex flex-wrap justify-end gap-2">
-          <DownloadButton
-            label="Inventory (CSV)"
-            value={inventoryCsv(inv, system, at, source)}
-            filename={`${fileStem}.csv`}
-            mimeType="text/csv"
-          />
-          <DownloadButton
-            label="Inventory (JSON)"
-            value={inventoryJson(inv, system, at, source)}
-            filename={`${fileStem}.json`}
-            mimeType="application/json"
-          />
-        </div>
       </div>
-    </SectionPanel>
+    </div>
   );
 }
 

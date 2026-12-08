@@ -1,8 +1,7 @@
 "use client";
 
-import Badge from "@/components/ui/Badge";
+import CodeBlock from "@/components/ui/CodeBlock";
 import DownloadButton from "@/components/ui/DownloadButton";
-import SectionPanel from "@/components/ui/SectionPanel";
 import {
     FORMATS,
     buildFixPlan,
@@ -13,43 +12,27 @@ import {
     type FixFinding,
     type PlanItem,
 } from "@/lib/qsearch/fixes";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /** Locations listed per fix; the rest are counted. */
 const MAX_SHOWN = 10;
 
-/** A code example with a copy button. */
-function CodeBlock({ language, text }: { language: string; text: string }) {
-    const [copied, setCopied] = useState(false);
-    async function copy() {
-        try {
-            await navigator.clipboard.writeText(text);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-        } catch {
-            /* clipboard not available: the text can still be selected */
-        }
-    }
-    return (
-        <div className="default-radius overflow-hidden border border-gray-200">
-            <div className="flex items-center justify-between bg-gray-100 px-3 py-1 text-xs text-gray-600">
-                <span>{FORMATS[language]?.label ?? language}</span>
-                <button type="button" onClick={copy} className="font-medium text-gray-700 hover:underline">
-                    {copied ? "Copied" : "Copy"}
-                </button>
-            </div>
-            <pre className="overflow-x-auto bg-white px-3 py-2 text-xs leading-relaxed text-gray-800">
-                <code>{text}</code>
-            </pre>
-        </div>
-    );
-}
-
-function Item({ item }: { item: PlanItem }) {
+function Item({ item, focus }: { item: PlanItem; focus?: number }) {
     const { fix, count, locations } = item;
+    const ref = useRef<HTMLDetailsElement>(null);
+
+    // Opened from a finding: show this fix.
+    useEffect(() => {
+        const el = ref.current;
+        if (!focus || !el) return;
+        el.open = true;
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+        el.querySelector("summary")?.focus({ preventScroll: true });
+    }, [focus]);
+
     return (
-        <details className="default-radius group border border-gray-100 bg-white">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
+        <details ref={ref} className="default-radius group border border-gray-100 bg-white">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-primary)]">
                 <span className="text-sm font-medium text-gray-800">{fix.title}</span>
                 <span className="flex shrink-0 items-center gap-2 text-xs text-gray-500">
                     {places(count, locations)}
@@ -69,7 +52,7 @@ function Item({ item }: { item: PlanItem }) {
                         <li key={s}>{s}</li>
                     ))}
                 </ol>
-                {fix.code && <CodeBlock language={fix.code.language} text={fix.code.text} />}
+                {fix.code && <CodeBlock label={FORMATS[fix.code.language]?.label ?? fix.code.language} code={fix.code.text} />}
                 {fix.verify && (
                     <p>
                         <span className="font-medium">Check it worked: </span>
@@ -93,51 +76,79 @@ function Item({ item }: { item: PlanItem }) {
 }
 
 /**
- * How to fix every finding, grouped by the kind of work: fix now, change
- * configuration, migrate code, or plan with vendors and standards.
+ * How to fix every finding, in priority order, grouped by the kind of work: fix now,
+ * change configuration, migrate code, or plan with vendors and standards.
  */
-export default function FixPlan({ findings, at }: { findings: FixFinding[]; at: Date }) {
-    const [includeTests, setIncludeTests] = useState(false);
+export default function FixPlan({
+    findings,
+    at,
+    focus,
+}: {
+    findings: FixFinding[];
+    at: Date;
+    /** A fix to open and scroll to; `key` changes on every request. */
+    focus?: { id: string; key: number } | null;
+}) {
+    const [testsChosen, setTestsChosen] = useState(false);
+    // The request the user last answered with the checkbox; a newer one may turn tests on again.
+    const [answered, setAnswered] = useState<number | null>(null);
+
+    // A fix asked for from a test file is only in the plan with test files included.
+    const needsTests = useMemo(
+        () =>
+            !!focus &&
+            !buildFixPlan(findings, { includeTests: false, now: at }).groups.some((g) => g.items.some((i) => i.fix.id === focus.id)),
+        [findings, at, focus],
+    );
+    const includeTests = testsChosen || (needsTests && answered !== focus?.key);
     const plan = useMemo(() => buildFixPlan(findings, { includeTests, now: at }), [findings, includeTests, at]);
     const stamp = at.toISOString().slice(0, 10);
 
     return (
-        <SectionPanel title="Fix plan" action={<Badge>{needFix(plan.total)}</Badge>}>
-            <div className="space-y-6">
-                <p className="text-sm text-gray-600">
-                    Fixes in priority order. Check code examples against your setup before deploying.
-                </p>
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
-                    <input type="checkbox" checked={includeTests} onChange={(e) => setIncludeTests(e.target.checked)} />
-                    Include test files (private keys are always included)
-                </label>
-                {plan.hybridParts > 0 && <p className="text-xs text-gray-500">{hybridNote(plan.hybridParts)}</p>}
-
-                {plan.groups.length === 0 ? (
-                    <p className="text-sm text-gray-500">Nothing to fix: no quantum-vulnerable or broken cryptography in use was found.</p>
-                ) : (
-                    plan.groups.map((g) => (
-                        <div key={g.group} className="space-y-2">
-                            <h3 className="text-sm font-semibold text-gray-800">{g.label}</h3>
-                            <p className="text-sm text-gray-600">{g.intro}</p>
-                            {g.items.map((item) => (
-                                <Item key={item.fix.id} item={item} />
-                            ))}
-                        </div>
-                    ))
-                )}
-
-                {plan.total > 0 && (
-                    <div className="flex justify-end">
-                        <DownloadButton
-                            label="Fix plan (Markdown)"
-                            value={fixPlanMarkdown(plan, `qSearch scan, ${stamp}`)}
-                            filename={`fix-plan-${stamp}.md`}
-                            mimeType="text/markdown"
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1">
+                    <p className="font-medium text-gray-800">{needFix(plan.total)}</p>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                        <input
+                            type="checkbox"
+                            checked={includeTests}
+                            onChange={(e) => {
+                                setTestsChosen(e.target.checked);
+                                setAnswered(focus?.key ?? null);
+                            }}
                         />
-                    </div>
+                        Include test files
+                    </label>
+                </div>
+                {plan.total > 0 && (
+                    <DownloadButton
+                        label="Fix plan (Markdown)"
+                        value={fixPlanMarkdown(plan, `qSearch scan, ${stamp}`)}
+                        filename={`fix-plan-${stamp}.md`}
+                        mimeType="text/markdown"
+                    />
                 )}
             </div>
-        </SectionPanel>
+            {plan.hybridParts > 0 && <p className="text-xs text-gray-500">{hybridNote(plan.hybridParts)}</p>}
+
+            {plan.groups.length === 0 ? (
+                <p className="text-sm text-gray-500">Nothing to fix: no quantum-vulnerable or broken cryptography in use was found.</p>
+            ) : (
+                plan.groups.map((g) => (
+                    <div key={g.group} className="space-y-2">
+                        <h3 className="text-sm font-semibold text-gray-800">{g.label}</h3>
+                        <p className="text-sm text-gray-600">{g.intro}</p>
+                        {g.items.map((item) => (
+                            <Item key={item.fix.id} item={item} focus={focus?.id === item.fix.id ? focus.key : undefined} />
+                        ))}
+                    </div>
+                ))
+            )}
+
+            <p className="text-xs text-gray-500">
+                Private keys are always listed. Test code examples against your setup before deploying.
+            </p>
+        </div>
     );
 }

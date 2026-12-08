@@ -22,4 +22,4 @@ export const SINGLE_FILE_EXTS = [
 /** For the file picker's accept attribute. */
 export const ACCEPT = [".zip", ...SINGLE_FILE_EXTS, "application/zip"].join(",");
 
-export const ACCEPT_TEXT = `A .zip of your code or a single source, config, certificate or key file (up to ${MAX_UPLOAD_MB} MB).`;
+export const ACCEPT_TEXT = `A ZIP of your project, or one code, config, certificate or key file. Up to ${MAX_UPLOAD_MB} MB.`;

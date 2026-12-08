@@ -2,6 +2,7 @@
 
 import { runDomainAudit } from "@/app/qsearch/actions";
 import Badge from "@/components/ui/Badge";
+import CodeBlock from "@/components/ui/CodeBlock";
 import LRButton from "@/components/ui/LRButton";
 import SectionPanel from "@/components/ui/SectionPanel";
 import TableShell from "@/components/ui/TableShell";
@@ -12,33 +13,12 @@ import DownloadButton from "@/components/ui/DownloadButton";
 import { useMemo, useState } from "react";
 import { MdPublic } from "react-icons/md";
 import FixPlan from "./FixPlan";
+import HostField from "./HostField";
+import ToolError from "./ToolError";
+import ToolNote from "./ToolNote";
+import { ToolBox } from "./ToolPanel";
 
 const cell = "border-b border-gray-100 px-4 py-3 text-sm text-gray-700";
-
-function Copyable({ label, value }: { label: string; value: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="grid grid-cols-1 gap-1 sm:grid-cols-[110px_1fr_auto] sm:items-center">
-      <span className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</span>
-      <code className="break-all rounded bg-white px-2 py-1 text-xs text-gray-800">{value}</code>
-      <button
-        type="button"
-        className="text-xs font-medium text-gray-700 hover:underline"
-        onClick={() =>
-          navigator.clipboard.writeText(value).then(
-            () => {
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            },
-            () => { },
-          )
-        }
-      >
-        {copied ? "Copied" : "Copy"}
-      </button>
-    </div>
-  );
-}
 
 function KeyExchange({ host }: { host: HostResult }) {
   if (!host.check) return <span className="text-gray-500">{host.error}</span>;
@@ -67,7 +47,7 @@ function Result({
   const at = useMemo(() => new Date(audit.checkedAt), [audit.checkedAt]);
   const findings = useMemo(() => auditFindings(audit), [audit]);
   return (
-    <div className="mt-4 space-y-6">
+    <div className="space-y-6">
       <div className="default-radius space-y-2 border border-gray-100 bg-white p-4 text-sm text-gray-700">
         <p className="font-mono text-lg font-semibold text-gray-900">{audit.domain}</p>
         <p>
@@ -96,8 +76,8 @@ function Result({
           {challenge ? (
             <>
               <p>Add this DNS TXT record at your DNS provider, then run the audit again:</p>
-              <Copyable label="Name" value={challenge.name} />
-              <Copyable label="Value" value={challenge.value} />
+              <CodeBlock label="Name" code={challenge.name} wrap />
+              <CodeBlock label="Value" code={challenge.value} wrap />
               <p className="text-xs text-gray-500">
                 DNS changes can take a few minutes. The record covers all subdomains and can be removed afterwards.
               </p>
@@ -156,7 +136,11 @@ function Result({
         </div>
       )}
 
-      {audit.verified && <FixPlan findings={findings} at={at} />}
+      {audit.verified && (
+        <SectionPanel title="Fix plan">
+          <FixPlan findings={findings} at={at} />
+        </SectionPanel>
+      )}
 
       {signed && (
         <div className="flex justify-end">
@@ -203,12 +187,8 @@ export default function DomainAudit() {
   }
 
   return (
-    <div className="mt-12">
-      <SectionPanel title="Audit a domain">
-        <p className="mb-4 text-sm text-gray-600">
-          Finds a domain&apos;s public hosts and checks their key exchange, certificates, email signing (DKIM) and DNSSEC.
-          Only a TLS handshake is made.
-        </p>
+    <>
+      <ToolBox>
         <form
           className="flex flex-col gap-3 sm:flex-row"
           onSubmit={(e) => {
@@ -216,35 +196,29 @@ export default function DomainAudit() {
             audit();
           }}
         >
-          <input
-            type="text"
+          <HostField
             value={domain}
             onChange={(e) => setDomain(e.target.value)}
-            placeholder="example.com"
             aria-label="Domain"
-            autoComplete="off"
-            spellCheck={false}
             maxLength={260}
-            className="default-radius flex-1 border border-gray-200 bg-white px-3 py-2 font-mono text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-300"
           />
           <LRButton type="submit" disabled={!domain.trim() || busy} icon={<MdPublic className="text-lg" />}>
-            {busy ? "Auditing… up to a minute" : "Audit"}
+            {busy ? "Auditing…" : "Audit"}
           </LRButton>
         </form>
-        {error && (
-          <p className="mt-3 text-sm text-red-600" role="alert">
-            {error}
-          </p>
-        )}
-        {result && (
-          <Result
-            key={`${result.audit.domain}:${result.audit.checkedAt}`}
-            audit={result.audit}
-            challenge={result.challenge}
-            signed={result.signed}
-          />
-        )}
-      </SectionPanel>
-    </div>
+        <ToolNote>
+          Reads public DNS records and briefly connects to each site. Takes up to a minute.
+        </ToolNote>
+        {error && <ToolError>{error}</ToolError>}
+      </ToolBox>
+      {result && (
+        <Result
+          key={`${result.audit.domain}:${result.audit.checkedAt}`}
+          audit={result.audit}
+          challenge={result.challenge}
+          signed={result.signed}
+        />
+      )}
+    </>
   );
 }
