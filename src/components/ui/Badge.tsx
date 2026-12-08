@@ -8,7 +8,8 @@ export type BadgeVariant =
   | "vulnerable"
   | "ready"
   | "context"
-  | "warn";
+  | "warn"
+  | "high";
 
 const variantClasses: Record<BadgeVariant, string> = {
   neutral: "border-gray-200 text-gray-500 bg-gray-50",
@@ -16,6 +17,7 @@ const variantClasses: Record<BadgeVariant, string> = {
   ready: "border-green-50 text-green-700 bg-green-50",
   context: "border-gray-50 text-gray-500 bg-gray-50",
   warn: "border-amber-50 text-amber-700 bg-amber-50",
+  high: "border-orange-50 text-orange-700 bg-orange-50",
 };
 
 // For tags in hoverable rows (the row carries `group`), as on the cloud PQC
@@ -27,6 +29,7 @@ const hoverBorderClasses: Record<BadgeVariant, string> = {
   ready: "border border-green-50 group-hover:border-green-400",
   context: "border border-gray-50 group-hover:border-gray-200",
   warn: "border border-transparent group-hover:border-amber-400",
+  high: "border border-orange-50 group-hover:border-orange-400",
 };
 
 export default function Badge({

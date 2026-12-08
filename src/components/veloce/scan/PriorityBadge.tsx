@@ -1,10 +1,10 @@
 import Badge from "@/components/ui/Badge";
 import type { Priority } from "@/lib/qsearch/analytics";
 
-/** Same colors as the charts: Critical red, High amber, Medium and Low gray. */
-const VARIANT: Record<Priority, "vulnerable" | "warn" | "neutral" | "context"> = {
+/** Same colors as the charts: Critical red, High orange, Medium and Low gray. */
+const VARIANT: Record<Priority, "vulnerable" | "high" | "neutral" | "context"> = {
   Critical: "vulnerable",
-  High: "warn",
+  High: "high",
   Medium: "neutral",
   Low: "context",
 };

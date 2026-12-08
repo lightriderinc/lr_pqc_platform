@@ -7,7 +7,7 @@ const TONE: Record<StatTone, string> = {
   neutral: "text-gray-900",
   bad: "text-red-600",
   good: "text-green-700",
-  warn: "text-[var(--brand-tertiary)]",
+  warn: "text-orange-600",
 };
 
 /** A labelled number. */

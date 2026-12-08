@@ -21,13 +21,13 @@ export type Status = "critical" | "high" | "lower" | "safe" | "other";
 
 /**
  * Chart colors, matching the priority and status tags: Critical red, High
- * amber, quantum-safe green. Every chart names them in a legend too. Classes
+ * orange, quantum-safe green. Every chart names them in a legend too. Classes
  * are listed whole so Tailwind generates them.
  */
 export const STATUS: Record<Status, { label: string; bg: string; stroke: string }> = {
   critical: { label: "Critical", bg: "bg-red-600", stroke: "stroke-red-600" },
-  high: { label: "High", bg: "bg-[var(--brand-secondary)]", stroke: "stroke-[var(--brand-secondary)]" },
-  lower: { label: "Medium or low", bg: "bg-gray-400", stroke: "stroke-gray-400" },
+  high: { label: "High", bg: "bg-orange-500", stroke: "stroke-orange-500" },
+  lower: { label: "Medium or low", bg: "bg-gray-300", stroke: "stroke-gray-300" },
   safe: { label: "Quantum-safe", bg: "bg-green-500", stroke: "stroke-green-500" },
   other: { label: "Other", bg: "bg-gray-200", stroke: "stroke-gray-200" },
 };
