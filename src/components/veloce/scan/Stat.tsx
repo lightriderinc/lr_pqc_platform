@@ -23,7 +23,7 @@ export default function Stat({
   tone?: StatTone;
 }) {
   return (
-    <div className="default-radius border-2 border-gray-50 bg-white px-4 py-3">
+    <div className="default-radius border border-gray-50 bg-gray-50 px-4 py-3">
       <p className="text-sm text-gray-600">{label}</p>
       <p className={`mt-1 text-2xl font-semibold ${TONE[tone]}`}>{value}</p>
       {sub && <p className="mt-0.5 text-xs text-gray-500">{sub}</p>}

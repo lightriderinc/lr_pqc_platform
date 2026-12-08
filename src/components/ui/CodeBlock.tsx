@@ -33,7 +33,7 @@ export default function CodeBlock({
 
   return (
     <div className={`default-radius relative bg-gray-900 ${className}`}>
-      {label && <p className="px-4 pt-3 text-xs text-gray-400">{label}</p>}
+      {label && <p className="px-4 pt-3 text-xs text-gray-200">{label}</p>}
       <button
         type="button"
         onClick={copy}
