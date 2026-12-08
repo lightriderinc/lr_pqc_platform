@@ -34,7 +34,7 @@ export default function Tabs<Id extends string>({
   }
 
   return (
-    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-gray-100">
+    <div role="tablist" aria-label={label} className="flex border-b border-gray-100">
       {tabs.map((tab, i) => {
         const selected = tab.id === active;
         return (
@@ -51,13 +51,14 @@ export default function Tabs<Id extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onSelect(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, i)}
-            className={`-mb-px flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3 py-2.5 text-sm sm:px-4 font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-primary)] ${
+            // Same look as the Light Rider Cloud header navigation (HeaderNav).
+            className={`-mb-px flex h-12 shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 pt-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-primary)] ${
               selected
-                ? "border-[var(--brand-primary)] text-gray-900"
-                : "border-transparent text-gray-500 hover:border-gray-200 hover:text-gray-800"
+                ? "border-[var(--brand-primary)] text-[var(--brand-primary)]"
+                : "border-transparent text-gray-400 hover:text-gray-800"
             }`}
           >
-            {tab.icon && <span aria-hidden="true" className="hidden text-lg sm:inline">{tab.icon}</span>}
+            {tab.icon && <span aria-hidden="true" className="text-base">{tab.icon}</span>}
             {tab.label}
           </button>
         );

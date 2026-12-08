@@ -13,9 +13,9 @@ import type { ScanResult } from "./ScanConsole";
 import DownloadMenu, { type DownloadItem } from "./scan/DownloadMenu";
 import FindingDetails from "./scan/FindingDetails";
 import FindingsTable from "./scan/FindingsTable";
-import type { FindingFilter } from "./scan/findingFilter";
 import ScanAnalytics from "./scan/ScanAnalytics";
 import ScanOverview from "./scan/ScanOverview";
+import type { FindingFilter } from "./scan/findingFilter";
 
 type TabId = "analytics" | "fix" | "inventory" | "findings";
 
