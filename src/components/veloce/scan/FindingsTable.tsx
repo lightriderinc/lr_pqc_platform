@@ -192,7 +192,7 @@ export default function FindingsTable({
       </div>
 
       {shown.length === 0 ? (
-        <p className="default-radius border border-gray-100 bg-white py-10 text-center text-sm text-gray-500">
+        <p className="default-radius border-2 border-gray-50 bg-white py-10 text-center text-sm text-gray-500">
           {findings.length === 0 ? "No findings." : "No findings match."}
         </p>
       ) : (

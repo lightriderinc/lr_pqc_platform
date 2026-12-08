@@ -56,7 +56,7 @@ export default function ScanAnalytics({
       </div>
 
       {data.total === 0 ? (
-        <p className="default-radius border border-gray-100 bg-white px-4 py-10 text-center text-sm text-gray-500">
+        <p className="default-radius border-2 border-gray-50 bg-white px-4 py-10 text-center text-sm text-gray-500">
           Nothing to chart{includeTests ? "." : " outside test files."}
         </p>
       ) : (

@@ -42,7 +42,7 @@ export default function ScanOverview({
   const { safe } = data.counts;
 
   return (
-    <section aria-label="Scan overview" className="default-radius space-y-8 border border-gray-100 bg-white p-4 sm:p-6">
+    <section aria-label="Scan overview" className="default-radius space-y-8 border-2 border-gray-50 bg-white p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold text-gray-800">{result.project}</h2>

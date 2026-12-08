@@ -71,7 +71,7 @@ function Result({ check }: { check: ServerCheckResult }) {
 
   return (
     <div className="space-y-4">
-      <div className="default-radius space-y-2 border border-gray-100 bg-white p-4">
+      <div className="default-radius space-y-2 border-2 border-gray-50 bg-white p-4">
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono text-lg font-semibold text-gray-900">
             {check.host}:{check.port}
@@ -92,7 +92,7 @@ function Result({ check }: { check: ServerCheckResult }) {
         )}
       </div>
 
-      <dl className="default-radius space-y-1 border border-gray-100 bg-white p-4 text-sm">
+      <dl className="default-radius space-y-1 border-2 border-gray-50 bg-white p-4 text-sm">
         <Fact label="Address">{check.address}</Fact>
         <Fact label="Protocol">{check.protocol}</Fact>
         <Fact label="Key exchange">{check.keyExchange}</Fact>

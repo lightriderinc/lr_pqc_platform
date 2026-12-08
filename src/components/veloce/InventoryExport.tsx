@@ -248,7 +248,7 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
         </div>
       )}
 
-      <div className="default-radius space-y-3 border border-gray-100 p-4">
+      <div className="default-radius space-y-3 border-2 border-gray-50 p-4">
         <h3 className="text-sm font-semibold text-gray-800">Add cryptography the scan cannot see</h3>
         <AutoFill
           onAdd={(rows) => {

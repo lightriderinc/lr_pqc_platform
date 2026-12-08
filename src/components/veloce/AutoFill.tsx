@@ -112,7 +112,7 @@ export default function AutoFill({ onAdd }: { onAdd: (rows: AddedRow[]) => void 
             )}
 
             {found && (
-                <div className="default-radius space-y-2 border border-gray-100 bg-gray-50 p-3">
+                <div className="default-radius space-y-2 border-2 border-gray-50 bg-gray-50 p-3">
                     <p className="text-sm font-medium text-gray-800">{found.title}</p>
                     {found.rows.length === 0 && <p className="text-sm text-gray-600">No quantum-vulnerable cryptography found here.</p>}
                     {found.rows.map((row, i) => (

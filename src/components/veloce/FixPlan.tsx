@@ -31,7 +31,7 @@ function Item({ item, focus }: { item: PlanItem; focus?: number }) {
     }, [focus]);
 
     return (
-        <details ref={ref} className="default-radius group border border-gray-100 bg-white">
+        <details ref={ref} className="default-radius group border-2 border-gray-50 bg-white">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-primary)]">
                 <span className="text-sm font-medium text-gray-800">{fix.title}</span>
                 <span className="flex shrink-0 items-center gap-2 text-xs text-gray-500">

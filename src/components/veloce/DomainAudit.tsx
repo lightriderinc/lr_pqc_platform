@@ -48,7 +48,7 @@ function Result({
   const findings = useMemo(() => auditFindings(audit), [audit]);
   return (
     <div className="space-y-6">
-      <div className="default-radius space-y-2 border border-gray-100 bg-white p-4 text-sm text-gray-700">
+      <div className="default-radius space-y-2 border-2 border-gray-50 bg-white p-4 text-sm text-gray-700">
         <p className="font-mono text-lg font-semibold text-gray-900">{audit.domain}</p>
         <p>
           {s.hostsFound} public {s.hostsFound === 1 ? "host" : "hosts"} found, {s.hostsChecked} checked:{" "}
@@ -111,7 +111,7 @@ function Result({
       )}
 
       {audit.verified && (
-        <div className="default-radius space-y-1 border border-gray-100 bg-white p-4 text-sm text-gray-700">
+        <div className="default-radius space-y-1 border-2 border-gray-50 bg-white p-4 text-sm text-gray-700">
           <p className="font-medium">Email signing (DKIM)</p>
           {audit.dkim && audit.dkim.length > 0 ? (
             audit.dkim.map((k) => (
