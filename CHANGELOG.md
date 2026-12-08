@@ -1,3 +1,10 @@
+## [1.3.4](https://github.com/lightriderinc/lr_pqc_platform/compare/v1.3.3...v1.3.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* domain audit dns check ([efdb744](https://github.com/lightriderinc/lr_pqc_platform/commit/efdb7441fee192d6449bb195dd9a08c856d1c3ec))
+
 ## [1.3.3](https://github.com/lightriderinc/lr_pqc_platform/compare/v1.3.2...v1.3.3) (2026-12-08)
 
 
