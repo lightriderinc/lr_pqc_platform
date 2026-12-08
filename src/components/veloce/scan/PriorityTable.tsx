@@ -63,7 +63,7 @@ export default function PriorityTable({
               </td>
               <td className={`${cell} text-right font-medium text-gray-800 tabular-nums`}>{formatCount(r.count)}</td>
               <td className={cell}>
-                <Badge variant={VARIANT[r.priority]}>{r.priority}</Badge>
+                <Badge variant={VARIANT[r.priority]} hoverBorder>{r.priority}</Badge>
               </td>
             </tr>
           ))}

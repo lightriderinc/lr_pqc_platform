@@ -209,7 +209,7 @@ export default function FindingsTable({
           {rows.map((f, i) => (
             <tr
               key={`${f.asset}-${f.evidence}-${f.algorithm}-${i}`}
-              className="cursor-pointer transition-colors hover:bg-gray-50"
+              className="group cursor-pointer transition-colors hover:bg-gray-50"
               onClick={() => onOpen(f)}
             >
               <td className={`${cell} text-sm whitespace-nowrap text-gray-800`}>
@@ -227,7 +227,7 @@ export default function FindingsTable({
                 </button>
               </td>
               <td className={cell}>
-                <StatusBadge classification={f.classification} />
+                <StatusBadge classification={f.classification} hoverBorder />
               </td>
               <td className={`${cell} text-sm text-gray-600 capitalize`}>{f.risk}</td>
               <td className={`${cell} text-sm whitespace-nowrap text-gray-600`}>{keyLabel(f) ?? "—"}</td>
@@ -237,7 +237,7 @@ export default function FindingsTable({
               <td className={cell}>
                 <div className="flex flex-wrap gap-1">
                   {tagsOf(f, at).map((t) => (
-                    <Badge key={t} variant={TAGS[t].variant}>
+                    <Badge key={t} variant={TAGS[t].variant} hoverBorder>
                       {TAGS[t].label}
                     </Badge>
                   ))}

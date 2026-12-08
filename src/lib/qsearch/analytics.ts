@@ -15,7 +15,7 @@ export type Status = "vulnerable" | "safe" | "other";
  */
 export const STATUS: Record<Status, { label: string; bg: string; stroke: string; ink: string }> = {
   vulnerable: { label: "Vulnerable", bg: "bg-red-600", stroke: "stroke-red-600", ink: "text-white" },
-  safe: { label: "Quantum-safe", bg: "bg-green-600", stroke: "stroke-green-600", ink: "text-white" },
+  safe: { label: "Quantum-safe", bg: "bg-green-500", stroke: "stroke-green-500", ink: "text-white" },
   other: { label: "Other", bg: "bg-gray-200", stroke: "stroke-gray-200", ink: "text-gray-900" },
 };
 
