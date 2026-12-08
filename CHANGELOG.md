@@ -1,3 +1,17 @@
+## [1.3.3](https://github.com/lightriderinc/lr_pqc_platform/compare/v1.3.2...v1.3.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* add to inventory plan styles ([c1ea9c2](https://github.com/lightriderinc/lr_pqc_platform/commit/c1ea9c2d96fd6f33eded4e066115732003d4d830))
+* added code analytics + tabs ([bda4c27](https://github.com/lightriderinc/lr_pqc_platform/commit/bda4c2729d8d5fc0416d023e525e5bd6db5861a9))
+* added welcome page and animation when logged out ([06fae4b](https://github.com/lightriderinc/lr_pqc_platform/commit/06fae4ba348eff130204ffb120524eb12522899f))
+* applications page structure updated ([4055aca](https://github.com/lightriderinc/lr_pqc_platform/commit/4055aca08a88dbbae818b6a97b3db4c320a8aab4))
+* inventory tab updated ([eef9623](https://github.com/lightriderinc/lr_pqc_platform/commit/eef9623068a937d26bf23d63d0111bc895ef6d21))
+* separating high and critical in analytics ([1127b77](https://github.com/lightriderinc/lr_pqc_platform/commit/1127b7762b6623a06e8209e78ef870fc87ee9841))
+* updated tabs ([7c2e0ec](https://github.com/lightriderinc/lr_pqc_platform/commit/7c2e0ecfd355ea112b0c7a323a67f833aa7fc686))
+* vulnerability tags hover styles updated ([529852d](https://github.com/lightriderinc/lr_pqc_platform/commit/529852d11c78d780a4fee5dfc39a1662bfdfa5dc))
+
 ## [1.3.2](https://github.com/lightriderinc/lr_pqc_platform/compare/v1.3.1...v1.3.2) (2026-11-10)
 
 
