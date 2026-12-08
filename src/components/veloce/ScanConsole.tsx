@@ -5,16 +5,17 @@ import type { ScanResult } from "@/app/qsearch/actions";
 import { runQSearch } from "@/app/qsearch/actions";
 import LRButton from "@/components/ui/LRButton";
 import { beginProtectedWork } from "@/lib/auth/protected-work";
+import { ACCEPT, MAX_UPLOAD_MB, TOO_LARGE } from "@/lib/qsearch/uploads";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MdLogin, MdRefresh, MdSearch } from "react-icons/md";
 import FileDropzone from "./FileDropzone";
+import ToolError from "./ToolError";
+import ToolNote from "./ToolNote";
+import { ToolBox } from "./ToolPanel";
 import UploadedFileCard from "./UploadedFileCard";
 
 export type { ScanResult };
-
-const ACCEPTED_FILE_TYPES =
-  ".zip,.py,.js,.ts,.go,.rs,.cpp,.c,.h,.hpp,.java,.rb,.cs,.yaml,.yml,.toml,.json,.cfg,.conf,.pem,.crt,.cer,application/zip";
 
 export default function ScanConsole({
   onResult,
@@ -40,13 +41,14 @@ export default function ScanConsole({
   }, [file, scanning]);
 
   function handleFileSelected(selected: File) {
+    setAuthRequired(false);
+    if (selected.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      setFile(null);
+      setError(TOO_LARGE);
+      return;
+    }
     setFile(selected);
     setError(null);
-    setAuthRequired(false);
-  }
-
-  function handleFileRejected(message: string) {
-    setError(message);
   }
 
   async function startScan() {
@@ -57,16 +59,22 @@ export default function ScanConsole({
     const form = new FormData();
     form.append("file", file);
 
-    const result = await runQSearch(form);
-
-    if (!result.ok) {
-      setError(result.error);
-      setAuthRequired(result.authRequired ?? false);
-    } else {
-      setCompleted(true);
-      onResult(result.data);
+    try {
+      const result = await runQSearch(form);
+      if (!result.ok) {
+        setError(result.error);
+        setAuthRequired(result.authRequired ?? false);
+      } else {
+        setCompleted(true);
+        onResult(result.data);
+      }
+    } catch {
+      // The request itself failed: refused by the hosting service as too
+      // large, cut off by its time limit, or a dropped connection.
+      setError("The upload did not reach the scanner. Try a smaller ZIP.");
+    } finally {
+      setScanning(false);
     }
-    setScanning(false);
   }
 
   function startNewSession() {
@@ -78,70 +86,51 @@ export default function ScanConsole({
   }
 
   return (
-    <div className={`default-radius ${completed ? "border-2 border-gray-50 p-4" : "bg-gray-50 md:p-8 p-4"}`}>
-      {completed && file ? (
-        <label className="block text-lg font-semibold text-gray-600 mb-4">
-          Uploaded file
-        </label>
+    <ToolBox>
+      {file ? (
+        <UploadedFileCard file={file} onRemove={startNewSession} disabled={scanning} />
       ) : (
-        <label className="block text-lg font-semibold text-gray-600 mb-4">
-          Upload a file to scan for vulnerabilities
-        </label>
+        <FileDropzone accept={ACCEPT} onFileSelected={handleFileSelected} onFileRejected={setError} />
       )}
 
-      {completed && file ? (
-        <UploadedFileCard file={file} onRemove={startNewSession} />
-      ) : (
-        <FileDropzone
-          accept={ACCEPTED_FILE_TYPES}
-          file={file}
-          onFileSelected={handleFileSelected}
-          onFileRejected={handleFileRejected}
-        />
-      )}
-
-      <div className="mt-4 flex md:flex-row flex-col gap-4 justify-between">
-        <p className="text-xs text-gray-400">
-          {completed
-            ? "Remove the file above to upload a different one, or start a new session."
-            : "Supported file types: .zip, .py, .js, .ts, .go, .rs, .cpp, .c, .h, .hpp, .java, .rb, .cs, .yaml, .yml, .toml, .json, .cfg, .conf, .pem, .crt, .cer"}
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <ToolNote>Only upload code you may share. Files are deleted after the scan and nothing is stored.</ToolNote>
         {completed ? (
           <LRButton
             variant="secondary-outline"
             icon={<MdRefresh className="text-lg" />}
             onClick={startNewSession}
+            className="shrink-0"
           >
-            Start new session
+            New scan
           </LRButton>
         ) : (
           <LRButton
-            variant="primary"
-            icon={<MdSearch className="text-lg" />}
+            icon={
+              scanning ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+              ) : (
+                <MdSearch className="text-lg" />
+              )
+            }
             onClick={startScan}
             disabled={!file || scanning}
+            className="shrink-0"
           >
-            {scanning ? "Scanning…" : "Upload & start qSearch"}
+            {scanning ? "Scanning…" : "Scan"}
           </LRButton>
         )}
       </div>
 
-      {scanning && (
-        <div
-          aria-live="polite"
-          className="default-radius mt-5 flex items-center gap-4 text-sm text-gray-500"
-        >
-          <span className="h-6 w-6 shrink-0 animate-spin rounded-full border-2 border-gray-200 border-t-[var(--brand-primary)]" />
-          <span>Inspecting source and certificates…</span>
-        </div>
-      )}
+      <p aria-live="polite" className="sr-only">
+        {scanning ? "Scanning. This can take up to a minute." : ""}
+      </p>
 
       {error && (
-        <div className="mt-4">
-          <p className="text-sm text-red-600">{error}</p>
+        <ToolError>
+          <p>{error}</p>
           {authRequired && (
             <LRButton
-              variant="primary"
               className="mt-3"
               icon={<MdLogin className="text-lg" />}
               onClick={() => handleSignIn(pathname)}
@@ -149,8 +138,8 @@ export default function ScanConsole({
               Sign in to continue
             </LRButton>
           )}
-        </div>
+        </ToolError>
       )}
-    </div>
+    </ToolBox>
   );
 }

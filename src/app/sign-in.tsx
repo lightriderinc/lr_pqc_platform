@@ -1,21 +1,23 @@
-'use client';
+"use client";
 
 import LRButton from "@/components/ui/LRButton";
 
 type Props = {
   onSignIn: () => Promise<void>;
+  register?: boolean;
 };
 
-const SignIn = ({ onSignIn }: Props) => {
+const SignIn = ({ onSignIn, register = false }: Props) => {
   return (
     <LRButton
       type="button"
       variant="primary"
+      className="w-full min-w-[110px]"
       onClick={() => {
         onSignIn();
       }}
     >
-      Sign In
+      {register ? "Create an account" : "Log in"}
     </LRButton>
   );
 };

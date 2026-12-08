@@ -1,0 +1,2286 @@
+{
+ "scanner": "qSearch 1.4.1, sha256 89bfcb2614a9f6f52b71593a50287511f44efacaa414883fe6d1aa83a9d486c6 (before the 1.5.0 fixes)",
+ "note": "Sample A: used to choose the 1.5.0 fixes",
+ "items": [
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/ecdsa/mod.rs",
+   "line": "93",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/mod.rs",
+   "line": "103",
+   "algorithm": "RSA (JWT PS512)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/rsa.rs",
+   "line": "144",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/ecdsa/mod.rs",
+   "line": "131",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/aws_lc/rsa.rs",
+   "line": "117",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/aws_lc/mod.rs",
+   "line": "115",
+   "algorithm": "RSA (JWT PS384)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/aws_lc/mod.rs",
+   "line": "91",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/eddsa/mod.rs",
+   "line": "149",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/mod.rs",
+   "line": "6",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/jwk.rs",
+   "line": "230",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/eddsa/mod.rs",
+   "line": "168",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "only part of a test function name (ed_jwk_from_ed25519_der_key)"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/algorithms.rs",
+   "line": "62",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/mod.rs",
+   "line": "118",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/ecdsa/private_ecdsa_key.pem",
+   "line": "1",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/mod.rs",
+   "line": "53",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/jwk.rs",
+   "line": "627",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/jwk.rs",
+   "line": "217",
+   "algorithm": "RSA",
+   "verdict": "wrong-attr",
+   "reason": "detection right, service wrong: JWK RSA-OAEP is key encryption, shown as encrypted connection"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/algorithms.rs",
+   "line": "104",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/ecdsa/mod.rs",
+   "line": "166",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/algorithms.rs",
+   "line": "107",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/jwk.rs",
+   "line": "893",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/rsa/private_rsa_key_pkcs8.pem",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/jwk.rs",
+   "line": "878",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/rust_crypto/mod.rs",
+   "line": "123",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/rsa/public_jwtio.pem",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/eddsa/private_ed448_key.pem",
+   "line": "1",
+   "algorithm": "Ed448",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/aws_lc/mod.rs",
+   "line": "114",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./tests/eddsa/mod.rs",
+   "line": "158",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/jwk.rs",
+   "line": "233",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "Keats-jsonwebtoken",
+   "file": "./src/crypto/aws_lc/mod.rs",
+   "line": "90",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm dispatch, signer/verifier definition, key file, JWK data or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ecdsa_test.go",
+   "line": "25",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./test/examplePaddedKey-public.pem",
+   "line": "1",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ecdsa.go",
+   "line": "40",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519.go",
+   "line": "50",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "only part of an identifier name (ErrEd25519Verification, ed25519TestData, TestEd25519Verify)"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./test/privateSecure.pem",
+   "line": "1",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519_utils.go",
+   "line": "59",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./parser_test.go",
+   "line": "344",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ecdsa.go",
+   "line": "34",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_pss_test.go",
+   "line": "22",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "not-use",
+   "reason": "test-case title string (\"Basic PS256\")"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./parser_test.go",
+   "line": "334",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./test/ed25519-public.pem",
+   "line": "1",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519_utils.go",
+   "line": "5",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa.go",
+   "line": "31",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519.go",
+   "line": "73",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_test.go",
+   "line": "32",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_test.go",
+   "line": "30",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "not-use",
+   "reason": "test-case title string (\"Basic PS256\")"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519_test.go",
+   "line": "63",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "only part of an identifier name (ErrEd25519Verification, ed25519TestData, TestEd25519Verify)"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_test.go",
+   "line": "24",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "not-use",
+   "reason": "test-case title string (\"Basic PS256\")"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_test.go",
+   "line": "123",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519_test.go",
+   "line": "67",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519_test.go",
+   "line": "29",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ecdsa_test.go",
+   "line": "33",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519.go",
+   "line": "16",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./test/ec384-public.pem",
+   "line": "1",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519_test.go",
+   "line": "37",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "only part of an identifier name (ErrEd25519Verification, ed25519TestData, TestEd25519Verify)"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519.go",
+   "line": "36",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./rsa_pss_test.go",
+   "line": "24",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./test/ec256-public.pem",
+   "line": "1",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./ed25519.go",
+   "line": "62",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "golang-jwt-jwt",
+   "file": "./test/ed25519-private.pem",
+   "line": "1",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "API call, key file, algorithm setting, implementation or import"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/JwtAlgorithmName.cs",
+   "line": "26",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/JwtDecoderTests.cs",
+   "line": "52",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/ECDSAAlgorithmFactoryTests.cs",
+   "line": "36",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/ECDSAAlgorithmFactory.cs",
+   "line": "61",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/RSAlgorithmTests.cs",
+   "line": "31",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/RSAlgorithmTests.cs",
+   "line": "19",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Builder/JwtBuilderDecodeTests.cs",
+   "line": "40",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/WycheproofTests.cs",
+   "line": "255",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/HMACSHAAlgorithmFactory.cs",
+   "line": "22",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/RS256Algorithm.cs",
+   "line": "43",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/WycheproofTests.cs",
+   "line": "379",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/HMACSHAAlgorithmFactory.cs",
+   "line": "18",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/WycheproofTests.cs",
+   "line": "267",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/RSAlgorithmFactoryTests.cs",
+   "line": "51",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/JwtAlgorithmName.cs",
+   "line": "56",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/ES384Algorithm.cs",
+   "line": "44",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Compatibility/System.Security.Cryptography/HashAlgorithmName.cs",
+   "line": "11",
+   "algorithm": "MD5",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/RSAlgorithmFactory.cs",
+   "line": "57",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/RSAlgorithmFactoryTests.cs",
+   "line": "21",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/WycheproofTests.cs",
+   "line": "271",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/RSAlgorithmFactoryTests.cs",
+   "line": "33",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/RS384Algorithm.cs",
+   "line": "43",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/WycheproofTests.cs",
+   "line": "298",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/RSAlgorithmFactory.cs",
+   "line": "43",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/ES512Algorithm.cs",
+   "line": "44",
+   "algorithm": "ECDSA P-521 (JWT ES512)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/ECDSAAlgorithmFactoryTests.cs",
+   "line": "18",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/RSAlgorithmTests.cs",
+   "line": "43",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/WycheproofTests.cs",
+   "line": "285",
+   "algorithm": "ECDSA",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./src/JWT/Algorithms/RS512Algorithm.cs",
+   "line": "43",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-dotnet-jwt",
+   "file": "./tests/JWT.Tests.Common/Algorithms/ECDSAAlgorithmFactoryTests.cs",
+   "line": "60",
+   "algorithm": "ECDSA P-521 (JWT ES512)",
+   "verdict": "use",
+   "reason": "algorithm definition, dispatch, key creation or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwa/rsa_spec.rb",
+   "line": "6",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwt_spec.rb",
+   "line": "305",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwk/ec_spec.rb",
+   "line": "242",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "504",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwa_spec.rb",
+   "line": "17",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "452",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/fixtures/keys/rsa-2048-wrong-public.pem",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwk/ec_spec.rb",
+   "line": "284",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "372",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./lib/jwt/jwa/rsa.rb",
+   "line": "32",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwa/hmac_spec.rb",
+   "line": "167",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwt_spec.rb",
+   "line": "328",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwa/ps_spec.rb",
+   "line": "19",
+   "algorithm": "RSA (JWT PS384)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./lib/jwt/jwa/ps.rb",
+   "line": "31",
+   "algorithm": "RSA (JWT PS384)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./lib/jwt/jwa/hmac.rb",
+   "line": "19",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "not-use",
+   "reason": "algorithm names inside a regex that recognises key formats"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/integration/readme_examples_spec.rb",
+   "line": "449",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwa/hmac_spec.rb",
+   "line": "169",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "484",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "496",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/integration/readme_examples_spec.rb",
+   "line": "35",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./lib/jwt/jwa/ecdsa.rb",
+   "line": "47",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwk/decode_with_jwk_spec.rb",
+   "line": "118",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/token_spec.rb",
+   "line": "45",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "478",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/fixtures/keys/ec512-private.pem",
+   "line": "1",
+   "algorithm": "ECDSA/ECDH P-521",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./lib/jwt/jwk/ec.rb",
+   "line": "120",
+   "algorithm": "ECDSA/ECDH P-521",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "335",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/jwt_spec.rb",
+   "line": "322",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/integration/readme_examples_spec.rb",
+   "line": "469",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwt-ruby-jwt",
+   "file": "./spec/jwt/encoded_token_spec.rb",
+   "line": "518",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm setting, key/JWK data, sign/verify call or alg assertion"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+   "line": "46",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/Ed448.pkcs8.pem",
+   "line": "16",
+   "algorithm": "Ed448",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./tdjar/src/test/java/io/jsonwebtoken/all/JavaReadmeTest.java",
+   "line": "352",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+   "line": "77",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/X509BuilderSupport.java",
+   "line": "124",
+   "algorithm": "SHA-1",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+   "line": "105",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/EcSignatureAlgorithm.java",
+   "line": "120",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/EdwardsCurve.java",
+   "line": "55",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/PS512.pkcs8.pem",
+   "line": "16",
+   "algorithm": "RSA-4096",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/StandardSecureDigestAlgorithms.java",
+   "line": "38",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/JcaTemplate.java",
+   "line": "254",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/Ed448.pub.pem",
+   "line": "16",
+   "algorithm": "Ed448",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+   "line": "97",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+   "line": "621",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/StandardSecureDigestAlgorithms.java",
+   "line": "41",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/EdwardsCurve.java",
+   "line": "50",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/RS256.crt.pem",
+   "line": "",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/ES384.pub.pem",
+   "line": "16",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+   "line": "75",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+   "line": "88",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/EcSignatureAlgorithm.java",
+   "line": "115",
+   "algorithm": "ECDSA P-521 (JWT ES512)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/EcSignatureAlgorithm.java",
+   "line": "128",
+   "algorithm": "ECDSA",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+   "line": "118",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/X25519.crt.pem",
+   "line": "",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+   "line": "81",
+   "algorithm": "RSA (JWT PS512)",
+   "verdict": "wrong-attr",
+   "reason": "detection right, key size wrong: rsaSsaPss(512) is the SHA-512 digest length, shown as 512-bit key"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+   "line": "90",
+   "algorithm": "ECDSA P-521 (JWT ES512)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/RsaSignatureAlgorithm.java",
+   "line": "76",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/test/resources/io/jsonwebtoken/impl/security/ES256.pub.pem",
+   "line": "16",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./impl/src/main/java/io/jsonwebtoken/impl/security/ECCurve.java",
+   "line": "47",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "jwtk-jjwt",
+   "file": "./api/src/main/java/io/jsonwebtoken/SignatureAlgorithm.java",
+   "line": "85",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "algorithm/curve definition, registry, key file or JCA name"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/openssl.c",
+   "line": "3438",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/keys/ca_host_rsa",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/hostkey.c",
+   "line": "1206",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/test_hostkey.c",
+   "line": "20",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/mbedtls.c",
+   "line": "847",
+   "algorithm": "Mbed TLS",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./.github/workflows/ci.yml",
+   "line": "546",
+   "algorithm": "Mbed TLS",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./cmake/FindWolfSSL.cmake",
+   "line": "37",
+   "algorithm": "wolfSSL",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/crypto.h",
+   "line": "123",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/mbedtls.c",
+   "line": "99",
+   "algorithm": "Mbed TLS",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/openssh_server/sshd_config",
+   "line": "11",
+   "algorithm": "MD5",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/openssl.h",
+   "line": "136",
+   "algorithm": "wolfSSL",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/kex.c",
+   "line": "2091",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/keys-generate.sh",
+   "line": "90",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/openssl.h",
+   "line": "306",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/kex.c",
+   "line": "1690",
+   "algorithm": "ECDSA/ECDH P-521",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/kex.c",
+   "line": "2067",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/mbedtls.c",
+   "line": "1032",
+   "algorithm": "Mbed TLS",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/openssl.c",
+   "line": "2068",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./.github/workflows/ci.yml",
+   "line": "428",
+   "algorithm": "Mbed TLS",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/keys/id_ecdsa_openssh_encrypted.pub",
+   "line": "1",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/keys/id_rsa_pem_miss.pub",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./include/libssh2.h",
+   "line": "446",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/kex.c",
+   "line": "2670",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/openssh_server/Dockerfile",
+   "line": "47",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/mbedtls.c",
+   "line": "685",
+   "algorithm": "Mbed TLS",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./tests/keys/id_ecdsa_pkcs8.pub",
+   "line": "1",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./.github/workflows/codeql.yml",
+   "line": "70",
+   "algorithm": "wolfSSL",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/version.c",
+   "line": "221",
+   "algorithm": "wolfSSL",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/kex.c",
+   "line": "1917",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "libssh2-libssh2",
+   "file": "./src/hostkey.c",
+   "line": "1045",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "implementation, key file, library build/config or server config"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/transport.py",
+   "line": "331",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_pkey.py",
+   "line": "515",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_pkey.py",
+   "line": "70",
+   "algorithm": "RSA-1024",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/badhash_key2.ed25519.key",
+   "line": "1",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/pkey.py",
+   "line": "40",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/transport.py",
+   "line": "199",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_client.py",
+   "line": "712",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/pkey.py",
+   "line": "29",
+   "algorithm": "MD5",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_kex.py",
+   "line": "539",
+   "algorithm": "ML-KEM",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/conftest.py",
+   "line": "140",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/pkey.py",
+   "line": "237",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/kex_mlkem.py",
+   "line": "20",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/_support/ed25519.key",
+   "line": "1",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/pkey.py",
+   "line": "234",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "sentence in a Python docstring"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_pkey.py",
+   "line": "265",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/pkey.py",
+   "line": "103",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/transport.py",
+   "line": "208",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/pkey.py",
+   "line": "214",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_ecdsa_password_384.key",
+   "line": "1",
+   "algorithm": "EC (ECDSA/ECDH)",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_pkey.py",
+   "line": "529",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "only part of a test function name (def test_ed25519_...)"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/kex_curve25519.py",
+   "line": "5",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/pkey.py",
+   "line": "40",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_pkey.py",
+   "line": "511",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_ecdsa_password_521.key",
+   "line": "1",
+   "algorithm": "EC (ECDSA/ECDH)",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/transport.py",
+   "line": "330",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_pkey.py",
+   "line": "519",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "only part of a test function name (def test_ed25519_...)"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/transport.py",
+   "line": "296",
+   "algorithm": "MD5",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./paramiko/ecdsakey.py",
+   "line": "25",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_pkey.py",
+   "line": "478",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "paramiko-paramiko",
+   "file": "./tests/test_util.py",
+   "line": "35",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "kex/host-key tables, key loading, imports, key files, known_hosts data"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/RSA.php",
+   "line": "655",
+   "algorithm": "MD5",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/EC/KeyTest.php",
+   "line": "460",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "key comment label 'ed25519-key-20181105'"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/File/Common/Traits/ASN1Signature.php",
+   "line": "57",
+   "algorithm": "MD5",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/RC4Test.php",
+   "line": "206",
+   "algorithm": "RC4",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/RC4.php",
+   "line": "55",
+   "algorithm": "RC4",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/File/ASN1/OIDs/Curves.php",
+   "line": "42",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/EC/KeyTest.php",
+   "line": "318",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/EC/KeyTest.php",
+   "line": "432",
+   "algorithm": "ECDSA/ECDH P-521",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/EC/KeyTest.php",
+   "line": "35",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Net/SSH2.php",
+   "line": "4944",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Net/SSH2.php",
+   "line": "1521",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Net/SSH2.php",
+   "line": "4936",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/EC.php",
+   "line": "357",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/Hash.php",
+   "line": "287",
+   "algorithm": "SHA-1",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/EC/Formats/Signature/SSH2.php",
+   "line": "65",
+   "algorithm": "ECDSA/ECDH P-521",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/RSA/ModeTest.php",
+   "line": "250",
+   "algorithm": "RSA-1024",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/RSA/LoadKeyTest.php",
+   "line": "374",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/EC/KeyTest.php",
+   "line": "839",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Net/SSH2.php",
+   "line": "4572",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./.github/scripts/setup-ssh-ubuntu.sh",
+   "line": "49",
+   "algorithm": "ECDSA",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/File/X509/X509Test.php",
+   "line": "728",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/DHTest.php",
+   "line": "138",
+   "algorithm": "Ed25519",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/File/CMS/SignedDataTest.php",
+   "line": "383",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/DHTest.php",
+   "line": "160",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/System/SSH/Agent/Identity.php",
+   "line": "162",
+   "algorithm": "SHA-1",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/File/X509/X509Test.php",
+   "line": "1125",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/RC4Test.php",
+   "line": "13",
+   "algorithm": "RC4",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./phpseclib/Crypt/EC/Formats/Keys/JWK.php",
+   "line": "109",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/RSA/ModeTest.php",
+   "line": "30",
+   "algorithm": "RSA-1024",
+   "verdict": "use",
+   "reason": "hash/curve dispatch, cipher class, key data, curve assertions, server config"
+  },
+  {
+   "project": "phpseclib-phpseclib",
+   "file": "./tests/Unit/Crypt/EC/CurveTest.php",
+   "line": "602",
+   "algorithm": "Ed25519",
+   "verdict": "not-use",
+   "reason": "only part of a test function name (testBadRSEd25519)"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/lib/validateAsymmetricKey.js",
+   "line": "5",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/validateAsymmetricKey.tests.js",
+   "line": "17",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/rsa-public-key.tests.js",
+   "line": "31",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/schema.tests.js",
+   "line": "11",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/rsa-public-key.tests.js",
+   "line": "19",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/verify.js",
+   "line": "13",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/jwt.asymmetric_signing.tests.js",
+   "line": "191",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/verify.js",
+   "line": "13",
+   "algorithm": "RSA (JWT RS512)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/rsa-public-key.tests.js",
+   "line": "22",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/schema.tests.js",
+   "line": "32",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/rsa-pss-invalid-salt-length-private.pem",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/lib/validateAsymmetricKey.js",
+   "line": "6",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/sign.js",
+   "line": "14",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/validateAsymmetricKey.tests.js",
+   "line": "27",
+   "algorithm": "ECDSA/ECDH P-384",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/rsa-public-key.tests.js",
+   "line": "13",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/lib/validateAsymmetricKey.js",
+   "line": "6",
+   "algorithm": "RSA (JWT PS384)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/async_sign.tests.js",
+   "line": "64",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/lib/validateAsymmetricKey.js",
+   "line": "5",
+   "algorithm": "ECDSA P-384 (JWT ES384)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/option-complete.test.js",
+   "line": "13",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/async_sign.tests.js",
+   "line": "81",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/rsa-public.pem",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/verify.tests.js",
+   "line": "297",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/jwt.malicious.tests.js",
+   "line": "19",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/validateAsymmetricKey.tests.js",
+   "line": "80",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/prime256v1-private.pem",
+   "line": "1",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/verify.js",
+   "line": "12",
+   "algorithm": "ECDSA P-256 (JWT ES256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/rsa-private.pem",
+   "line": "1",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/verify.js",
+   "line": "17",
+   "algorithm": "RSA (JWT PS512)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/sign.js",
+   "line": "14",
+   "algorithm": "RSA (JWT RS384)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "node-jsonwebtoken",
+   "file": "./node-jsonwebtoken-master/test/schema.tests.js",
+   "line": "27",
+   "algorithm": "RSA (JWT PS256)",
+   "verdict": "use",
+   "reason": "algorithm list/setting, sign/verify call, key generation or key file"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/src/payments/signing.py",
+   "line": "1",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/config/nginx.conf",
+   "line": "6",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/certs/payments.pem",
+   "line": "",
+   "algorithm": "RSA-2048",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/config/nginx.conf",
+   "line": "7",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/src/payments/signing.py",
+   "line": "2",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/config/nginx.conf",
+   "line": "7",
+   "algorithm": "ECDH",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/config/sshd_config",
+   "line": "1",
+   "algorithm": "RSA",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/src/auth/fingerprint.js",
+   "line": "4",
+   "algorithm": "SHA-1",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/config/nginx.conf",
+   "line": "6",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/src/payments/signing.py",
+   "line": "6",
+   "algorithm": "RSA/EC (library keygen)",
+   "verdict": "wrong-attr",
+   "reason": "detection right, label vague: rsa.generate_private_key shown as RSA/EC (library keygen) instead of RSA"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/src/payments/exchange.py",
+   "line": "5",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/src/auth/tokens.js",
+   "line": "4",
+   "algorithm": "RSA (JWT RS256)",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/src/payments/exchange.py",
+   "line": "1",
+   "algorithm": "pyca/cryptography",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/config/sshd_config",
+   "line": "2",
+   "algorithm": "X25519",
+   "verdict": "use",
+   "reason": "real use"
+  },
+  {
+   "project": "acme-payments",
+   "file": "./acme-payments/web/server.go",
+   "line": "10",
+   "algorithm": "ECDSA/ECDH P-256",
+   "verdict": "use",
+   "reason": "real use"
+  }
+ ]
+}
