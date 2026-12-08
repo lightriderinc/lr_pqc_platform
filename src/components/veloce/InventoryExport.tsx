@@ -1,6 +1,5 @@
 "use client";
 
-import AutoFill from "./AutoFill";
 import DownloadButton from "@/components/ui/DownloadButton";
 import LRButton from "@/components/ui/LRButton";
 import TableShell from "@/components/ui/TableShell";
@@ -26,6 +25,7 @@ import {
   type SystemDetails,
 } from "@/lib/qsearch/inventory";
 import { useMemo, useState } from "react";
+import AutoFill from "./AutoFill";
 import type { ScanResult } from "./ScanConsole";
 
 /** Form values as typed; cleaned with cleanSystem before use. */
@@ -248,7 +248,7 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
         </div>
       )}
 
-      <div className="default-radius space-y-3 border-2 border-gray-50 p-4">
+      <div className="default-radius space-y-3 border border-gray-50 p-4 bg-gray-50">
         <h3 className="text-sm font-semibold text-gray-800">Add cryptography the scan cannot see</h3>
         <AutoFill
           onAdd={(rows) => {
@@ -310,7 +310,7 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
             />
           </Field>
         </div>
-        <LRButton type="button" variant="secondary-outline" onClick={addRow} disabled={!adding.source.trim()}>
+        <LRButton type="button" variant="secondary" onClick={addRow} disabled={!adding.source.trim()}>
           Add to inventory
         </LRButton>
       </div>

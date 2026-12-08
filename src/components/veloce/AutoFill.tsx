@@ -78,7 +78,7 @@ export default function AutoFill({ onAdd }: { onAdd: (rows: AddedRow[]) => void 
                         spellCheck={false}
                         autoComplete="off"
                     />
-                    <LRButton type="submit" variant="secondary-outline" disabled={!provider.trim() || busy !== null}>
+                    <LRButton type="submit" variant="secondary" disabled={!provider.trim() || busy !== null}>
                         {busy === "provider" ? "Checking…" : "Check provider"}
                     </LRButton>
                 </form>
@@ -99,7 +99,7 @@ export default function AutoFill({ onAdd }: { onAdd: (rows: AddedRow[]) => void 
                         spellCheck={false}
                         autoComplete="off"
                     />
-                    <LRButton type="submit" variant="secondary-outline" disabled={!server.trim() || busy !== null}>
+                    <LRButton type="submit" variant="secondary" disabled={!server.trim() || busy !== null}>
                         {busy === "server" ? "Checking…" : "Check server"}
                     </LRButton>
                 </form>
