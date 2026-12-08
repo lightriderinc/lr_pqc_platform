@@ -1,17 +1,10 @@
 "use client";
 
-import DownloadButton from "@/components/ui/DownloadButton";
+import Badge from "@/components/ui/Badge";
 import LRButton from "@/components/ui/LRButton";
-import TableShell from "@/components/ui/TableShell";
 import {
-  ADDABLE_ALGORITHMS,
   EMPTY_REVIEW,
   EMPTY_SYSTEM,
-  EXCLUDE_REASONS,
-  FIPS_199,
-  HOSTING,
-  SERVICES,
-  SOFTWARE_TYPES,
   cleanReview,
   cleanSystem,
   inventoryCsv,
@@ -19,61 +12,40 @@ import {
   inventoryRows,
   isPriority,
   missingItems,
+  type AddedRow,
   type Exclusion,
   type InventoryRow,
   type Review,
   type SystemDetails,
 } from "@/lib/qsearch/inventory";
 import { useMemo, useState } from "react";
-import AutoFill from "./AutoFill";
+import { MdAdd } from "react-icons/md";
+import AddCryptography from "./inventory/AddCryptography";
+import CryptoTable from "./inventory/CryptoTable";
+import ExcludeDialog, { type Pending } from "./inventory/ExcludeDialog";
+import ExcludedList from "./inventory/ExcludedList";
+import InventoryActions from "./inventory/InventoryActions";
+import Step from "./inventory/Step";
+import SystemDetailsForm, { REQUIRED_FIELDS, fieldId, type SystemForm } from "./inventory/SystemDetailsForm";
 import type { ScanResult } from "./ScanConsole";
 
-/** Form values as typed; cleaned with cleanSystem before use. */
-type Form = Record<keyof SystemDetails, string>;
+const toForm = (s: SystemDetails): SystemForm =>
+  Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v === null ? "" : String(v)])) as SystemForm;
 
-const toForm = (s: SystemDetails): Form =>
-  Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v === null ? "" : String(v)])) as Form;
-
-const inputClass =
-  "default-radius w-full border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-300";
-const cellClass = "border-b border-gray-100 px-4 py-3 text-sm text-gray-700";
-
-/** Locations listed when a row is opened; the rest are counted. */
-const MAX_SHOWN = 20;
-
-/** The file part of a location such as "./src/app.py:12". */
-const fileOf = (location: string) => location.replace(/:\d+$/, "");
-
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-1">
-      <span className="text-sm font-medium text-gray-700">{label}</span>
-      {children}
-      {hint && <span className="block text-xs text-gray-500">{hint}</span>}
-    </label>
-  );
-}
-
-/** A pending decision to set a row or a file aside, waiting for its reason. */
-type Pending = { kind: Exclusion["kind"]; target: string; label: string };
-
-const EMPTY_ADD = { algorithm: "RSA", service: "digital signatures", keyLength: "", source: "", note: "" };
+/** The details checked by missingItems, for the progress count. */
+const REQUIRED_DETAILS = 6;
 
 /**
- * The scan as a federal cryptographic inventory: the system details only its
- * owner knows, each quantum-vulnerable cryptographic system found, and the
- * owner's review of them: rows and files set aside with a reason, and rows
- * added from sources a code scan cannot see.
+ * The scan as a federal cryptographic inventory (OMB M-23-02): the system
+ * details only its owner knows, then each quantum-vulnerable cryptographic
+ * system found, reviewed by the owner, then the download.
  */
 export default function InventoryExport({ result, at }: { result: ScanResult; at: Date }) {
-  const [form, setForm] = useState<Form>(() => toForm(EMPTY_SYSTEM));
+  const [form, setForm] = useState<SystemForm>(() => toForm(EMPTY_SYSTEM));
   const [review, setReview] = useState<Review>(EMPTY_REVIEW);
   const [includeTests, setIncludeTests] = useState(false);
-  const [openRow, setOpenRow] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
-  const [reason, setReason] = useState<Exclusion["reason"]>(EXCLUDE_REASONS[0]);
-  const [reasonNote, setReasonNote] = useState("");
-  const [adding, setAdding] = useState(EMPTY_ADD);
+  const [adding, setAdding] = useState(false);
 
   const system = useMemo(() => cleanSystem(form), [form]);
   const inv = useMemo(
@@ -84,31 +56,17 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
   const missing = missingItems(system);
   const stamp = at.toISOString().slice(0, 10);
   const source = `qSearch scan of ${result.project}, ${stamp}`;
-  const fileStem = `inventory-${result.project}-${stamp}`;
 
   /** Every change goes through cleanReview, so the same limits hold as in the downloads. */
-  function changeReview(next: Review) {
-    setReview(cleanReview(next));
-  }
+  const changeReview = (next: Review) => setReview(cleanReview(next));
 
-  const set = (key: keyof SystemDetails) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const onChange = (key: keyof SystemDetails) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
-  };
 
-  function startExclusion(p: Pending) {
-    setPending(p);
-    setReason(EXCLUDE_REASONS[0]);
-    setReasonNote("");
-  }
-
-  function confirmExclusion() {
+  function exclude(reason: Exclusion["reason"], note: string) {
     if (!pending) return;
-    changeReview({
-      ...review,
-      exclusions: [...review.exclusions, { kind: pending.kind, target: pending.target, reason, note: reasonNote }],
-    });
+    changeReview({ ...review, exclusions: [...review.exclusions, { kind: pending.kind, target: pending.target, reason, note }] });
     setPending(null);
-    setOpenRow(null);
   }
 
   function restore(kind: Exclusion["kind"], target: string) {
@@ -120,361 +78,99 @@ export default function InventoryExport({ result, at }: { result: ScanResult; at
     changeReview({ ...review, additions: review.additions.filter((_, i) => i !== index) });
   }
 
-  function addRow() {
-    if (!adding.source.trim()) return;
-    changeReview({ ...review, additions: [...review.additions, adding as Review["additions"][number]] });
-    setAdding(EMPTY_ADD);
+  /** Moves to the first required field still empty. A provider is not needed on premise. */
+  function fillIn() {
+    const key = REQUIRED_FIELDS.find(
+      (k) => !form[k].trim() && !(k === "hostingProvider" && (form.hosting === "On premise" || !form.hosting)),
+    );
+    const el = key && document.getElementById(fieldId(key));
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.focus({ preventScroll: true });
+  }
+
+  function add(rows: AddedRow[]) {
+    // Rows already in the inventory are not added twice.
+    const id = (r: AddedRow) => JSON.stringify([r.algorithm, r.service, r.keyLength, r.source]);
+    const have = new Set(review.additions.map(id));
+    changeReview({ ...review, additions: [...review.additions, ...rows.filter((r) => !have.has(id(r)))] });
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <p className="font-medium text-gray-800">
-            {inv.rows.length} quantum-vulnerable {inv.rows.length === 1 ? "system" : "systems"} to report
-          </p>
-          <p className="text-sm text-gray-600">
-            The OMB M-23-02 inventory for federal systems. Item 4 comes from this scan; fill in the rest.
-          </p>
-          <p className="text-xs text-gray-500">
-            Not an official form. Nothing is stored, so download before leaving the page.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <DownloadButton
-            label="CSV"
-            value={inventoryCsv(inv, system, at, source)}
-            filename={`${fileStem}.csv`}
-            mimeType="text/csv"
-          />
-          <DownloadButton
-            label="JSON"
-            value={inventoryJson(inv, system, at, source)}
-            filename={`${fileStem}.json`}
-            mimeType="application/json"
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-gray-800">4. Cryptographic systems found</h3>
+    <div className="space-y-4">
+      <div>
         <p className="text-sm text-gray-600">
-          Exclude rows that are not real use. Add what a code scan cannot see: sign-in provider keys and server TLS.
+          A cryptographic inventory for federal systems, as OMB M-23-02 asks for. The scan fills in the cryptography;
+          you add what only you know.
         </p>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" checked={includeTests} onChange={(e) => setIncludeTests(e.target.checked)} />
-          Include test files (left out by default: M-23-02 covers cryptography in active use)
-        </label>
+        <p className="text-xs text-gray-500">Not an official form. Nothing is stored, so download before you leave.</p>
       </div>
 
-      {inv.rows.length === 0 ? (
-        <p className="text-sm text-gray-500">No quantum-vulnerable cryptographic systems to report.</p>
-      ) : (
-        <TableShell columns={["Algorithm", "Service", "Key length", "Occurrences", "Target phase", <span key="actions" className="sr-only">Actions</span>]}>
-          {inv.rows.map((r) => (
-            <RowView
-              key={r.key}
-              row={r}
-              open={openRow === r.key}
-              onToggle={() => setOpenRow(openRow === r.key ? null : r.key)}
-              onExcludeRow={() =>
-                startExclusion({ kind: "row", target: r.key, label: `${r.algorithm}, ${r.service}, ${r.keyLength}` })
-              }
-              onExcludeFile={(file) => startExclusion({ kind: "file", target: file, label: `every finding in ${file}` })}
-              onRemove={() => removeAdded(r)}
-            />
-          ))}
-        </TableShell>
-      )}
+      <Step
+        number={1}
+        title="About the system"
+        hint="M-23-02 items 1 to 3 and 5 to 9."
+        done={missing.length === 0}
+        status={`${REQUIRED_DETAILS - missing.length} of ${REQUIRED_DETAILS} complete`}
+      >
+        <SystemDetailsForm form={form} onChange={onChange} />
+        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 text-sm text-gray-700">
+          {priority ? (
+            <>
+              <Badge variant="high">Priority system</Badge>
+              Move key exchange to post-quantum by the end of 2030, and signatures by 2031 (OMB M-26-15).
+            </>
+          ) : (
+            <>
+              <Badge variant="context">Standard timeline</Badge>
+              Full migration is due by 2035 (OMB M-26-15).
+            </>
+          )}
+        </div>
+      </Step>
 
-      {pending && (
-        <div className="default-radius space-y-3 border border-amber-200 bg-amber-50 p-4">
-          <p className="text-sm font-medium text-gray-800">Exclude {pending.label}</p>
-          <div className="grid gap-3 md:grid-cols-2">
-            <Field label="Reason">
-              <select className={inputClass} value={reason} onChange={(e) => setReason(e.target.value as Exclusion["reason"])}>
-                {EXCLUDE_REASONS.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Note (optional)">
-              <input
-                className={inputClass}
-                value={reasonNote}
-                onChange={(e) => setReasonNote(e.target.value)}
-                maxLength={300}
-              />
-            </Field>
+      <Step
+        number={2}
+        title="Cryptography to report"
+        hint="M-23-02 item 4. Found by the scan; exclude what is not real use, add what the scan cannot see."
+        done={false}
+        status={`${inv.rows.length} ${inv.rows.length === 1 ? "system" : "systems"}`}
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" checked={includeTests} onChange={(e) => setIncludeTests(e.target.checked)} />
+              Include test files
+            </label>
+            {!adding && (
+              <LRButton variant="secondary-outline" icon={<MdAdd className="text-lg" />} onClick={() => setAdding(true)}>
+                Add cryptography
+              </LRButton>
+            )}
           </div>
-          <div className="flex gap-2">
-            <LRButton type="button" variant="secondary-outline" onClick={confirmExclusion}>
-              Exclude
-            </LRButton>
-            <LRButton type="button" variant="secondary-outline" onClick={() => setPending(null)}>
-              Cancel
-            </LRButton>
-          </div>
-        </div>
-      )}
 
-      {inv.excluded.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-gray-800">Excluded ({inv.excluded.length})</h3>
-          <ul className="space-y-1 text-sm">
-            {inv.excluded.map((r) => {
-              const kind = r.key.startsWith("file:") ? "file" : "row";
-              const target = kind === "file" ? r.key.slice("file:".length) : r.key;
-              return (
-                <li key={r.key} className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 py-2">
-                  <span className="min-w-0 text-gray-700">
-                    {kind === "file" ? (
-                      <span className="break-all font-mono text-xs">{target}</span>
-                    ) : (
-                      `${r.algorithm}, ${r.service}, ${r.keyLength}`
-                    )}
-                    <span className="text-gray-500">
-                      {" "}
-                      · {r.occurrences} {r.occurrences === 1 ? "finding" : "findings"} · {r.reason}
-                    </span>
-                  </span>
-                  <LRButton type="button" variant="secondary-outline" onClick={() => restore(kind, target)}>
-                    Restore
-                  </LRButton>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+          {adding && <AddCryptography onAdd={add} onClose={() => setAdding(false)} />}
 
-      <div className="default-radius space-y-3 border border-gray-50 p-4 bg-gray-50">
-        <h3 className="text-sm font-semibold text-gray-800">Add cryptography the scan cannot see</h3>
-        <AutoFill
-          onAdd={(rows) => {
-            // Rows already in the inventory are not added twice.
-            const have = new Set(review.additions.map((a) => JSON.stringify([a.algorithm, a.service, a.keyLength, a.source])));
-            const fresh = rows.filter((r) => !have.has(JSON.stringify([r.algorithm, r.service, r.keyLength, r.source])));
-            changeReview({ ...review, additions: [...review.additions, ...fresh] });
-          }}
-        />
-        <p className="pt-2 text-sm text-gray-600">Or add by hand:</p>
-        <div className="grid gap-3 md:grid-cols-3">
-          <Field label="Algorithm">
-            <select
-              className={inputClass}
-              value={adding.algorithm}
-              onChange={(e) => setAdding({ ...adding, algorithm: e.target.value })}
-            >
-              {ADDABLE_ALGORITHMS.map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Service">
-            <select
-              className={inputClass}
-              value={adding.service}
-              onChange={(e) => setAdding({ ...adding, service: e.target.value })}
-            >
-              {SERVICES.map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Key length">
-            <input
-              className={inputClass}
-              value={adding.keyLength}
-              onChange={(e) => setAdding({ ...adding, keyLength: e.target.value })}
-              placeholder="2048 bits, P-256…"
-              maxLength={40}
-            />
-          </Field>
-          <div className="md:col-span-2">
-            <Field label="Where it is used" hint="Required. For example: Logto sign-in tokens, or tls://api.example.com:443.">
-              <input
-                className={inputClass}
-                value={adding.source}
-                onChange={(e) => setAdding({ ...adding, source: e.target.value })}
-                maxLength={200}
-              />
-            </Field>
-          </div>
-          <Field label="Note (optional)">
-            <input
-              className={inputClass}
-              value={adding.note}
-              onChange={(e) => setAdding({ ...adding, note: e.target.value })}
-              maxLength={300}
-            />
-          </Field>
-        </div>
-        <LRButton type="button" variant="secondary" onClick={addRow} disabled={!adding.source.trim()}>
-          Add to inventory
-        </LRButton>
-      </div>
-      <div className="space-y-4 border-t border-gray-100 pt-6">
-        <h3 className="text-sm font-semibold text-gray-800">System details</h3>
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field
-            label="1. FISMA system identifier"
-            hint="An identifier only, not a name that reveals function or location (M-23-02)."
-          >
-            <input className={inputClass} value={form.fismaId} onChange={set("fismaId")} maxLength={64} />
-          </Field>
-          <Field label="2. FIPS 199 categorization">
-            <select className={inputClass} value={form.fips199} onChange={set("fips199")}>
-              <option value="">Not set</option>
-              {FIPS_199.map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label="3. HVA identifier" hint="Only if the system is a High Value Asset.">
-            <input className={inputClass} value={form.hvaId} onChange={set("hvaId")} maxLength={64} />
-          </Field>
-          <Field label="5. Software package">
-            <div className="flex gap-2">
-              <select className={`${inputClass} max-w-36`} value={form.softwareType} onChange={set("softwareType")}>
-                <option value="">Type</option>
-                {SOFTWARE_TYPES.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-              <input
-                className={inputClass}
-                value={form.vendor}
-                onChange={set("vendor")}
-                placeholder="Vendor or developer"
-                maxLength={120}
-              />
-            </div>
-          </Field>
-          <Field label="6. Operating systems" hint="Include major and minor versions, such as Ubuntu 22.04.">
-            <input className={inputClass} value={form.operatingSystems} onChange={set("operatingSystems")} maxLength={200} />
-          </Field>
-          <Field label="7. Hosting">
-            <div className="flex gap-2">
-              <select className={`${inputClass} max-w-44`} value={form.hosting} onChange={set("hosting")}>
-                <option value="">Not set</option>
-                {HOSTING.map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-              <input
-                className={inputClass}
-                value={form.hostingProvider}
-                onChange={set("hostingProvider")}
-                placeholder="Provider name"
-                disabled={form.hosting === "On premise"}
-                maxLength={120}
-              />
-            </div>
-          </Field>
-          <Field label="8a. Data types" hint="Records categories the system holds.">
-            <input className={inputClass} value={form.dataTypes} onChange={set("dataTypes")} maxLength={300} />
-          </Field>
-          <Field label="8b. Years the data must stay secret" hint="Still sensitive in 2030 or later makes the system a priority.">
-            <input
-              className={inputClass}
-              type="number"
-              min={0}
-              max={100}
-              value={form.protectYears}
-              onChange={set("protectYears")}
-            />
-          </Field>
-          <div className="md:col-span-2">
-            <Field label="9. Notes">
-              <textarea className={inputClass} rows={2} value={form.notes} onChange={set("notes")} maxLength={1000} />
-            </Field>
-          </div>
-        </div>
+          <CryptoTable
+            rows={inv.rows}
+            onExcludeRow={(r) => setPending({ kind: "row", target: r.key, label: `${r.algorithm}, ${r.service}` })}
+            onExcludeFile={(file) => setPending({ kind: "file", target: file, label: `Every finding in ${file}` })}
+            onRemove={removeAdded}
+          />
 
-        <div className="space-y-1 text-sm">
-          <p className={priority ? "font-medium text-red-700" : "text-gray-700"}>
-            {priority
-              ? "Priority under OMB M-26-15: move key exchange to post-quantum by the end of 2030, and signatures in 2031."
-              : "Not a priority system under OMB M-26-15: full migration is due by 2035."}
-          </p>
-          {missing.length > 0 && <p className="text-amber-700">Still needed: {missing.join(", ")}.</p>}
+          <ExcludedList rows={inv.excluded} onRestore={restore} />
         </div>
-      </div>
+      </Step>
+
+      <InventoryActions
+        missing={missing}
+        fileStem={`inventory-${result.project}-${stamp}`}
+        csv={() => inventoryCsv(inv, system, at, source)}
+        json={() => inventoryJson(inv, system, at, source)}
+        onFill={fillIn}
+      />
+
+      <ExcludeDialog pending={pending} onCancel={() => setPending(null)} onConfirm={exclude} />
     </div>
-  );
-}
-
-/** One inventory row, which opens to show where it was found. */
-function RowView({
-  row,
-  open,
-  onToggle,
-  onExcludeRow,
-  onExcludeFile,
-  onRemove,
-}: {
-  row: InventoryRow;
-  open: boolean;
-  onToggle: () => void;
-  onExcludeRow: () => void;
-  onExcludeFile: (file: string) => void;
-  onRemove: () => void;
-}) {
-  const files = [...new Set(row.locations.map(fileOf))];
-  return (
-    <>
-      <tr>
-        <td className={`${cellClass} text-gray-800`}>
-          {row.algorithm}
-          {row.origin === "added" && <span className="ml-2 text-xs text-gray-500">added</span>}
-        </td>
-        <td className={cellClass}>{row.service}</td>
-        <td className={cellClass}>{row.keyLength}</td>
-        <td className={cellClass}>{row.occurrences}</td>
-        <td className={cellClass}>{row.target}</td>
-        <td className={cellClass}>
-          <div className="flex justify-end gap-2">
-            <LRButton type="button" variant="secondary-outline" onClick={onToggle}>
-              {open ? "Hide" : "Where"}
-            </LRButton>
-            {row.origin === "added" ? (
-              <LRButton type="button" variant="danger-outline" onClick={onRemove}>
-                Remove
-              </LRButton>
-            ) : (
-              <LRButton type="button" variant="secondary-outline" onClick={onExcludeRow}>
-                Exclude
-              </LRButton>
-            )}
-          </div>
-        </td>
-      </tr>
-      {open && (
-        <tr>
-          <td colSpan={6} className="border-b border-gray-100 bg-gray-50 px-4 py-3">
-            {row.origin === "added" ? (
-              <p className="text-sm text-gray-700">{row.locations[0]}</p>
-            ) : (
-              <ul className="space-y-1">
-                {files.slice(0, MAX_SHOWN).map((file) => (
-                  <li key={file} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="min-w-0 break-all font-mono text-xs text-gray-600">
-                      {row.locations.filter((l) => fileOf(l) === file).join(", ")}
-                    </span>
-                    <LRButton type="button" variant="secondary-outline" onClick={() => onExcludeFile(file)}>
-                      Exclude this file
-                    </LRButton>
-                  </li>
-                ))}
-                {files.length > MAX_SHOWN && (
-                  <li className="text-xs text-gray-500">and {files.length - MAX_SHOWN} more files</li>
-                )}
-              </ul>
-            )}
-          </td>
-        </tr>
-      )}
-    </>
   );
 }

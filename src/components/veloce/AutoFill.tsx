@@ -5,9 +5,8 @@ import LRButton from "@/components/ui/LRButton";
 import { providerRows, serverRows, type Suggestions } from "@/lib/qsearch/additions";
 import type { AddedRow } from "@/lib/qsearch/inventory";
 import { useState } from "react";
+import { inputClass } from "./inventory/Field";
 
-const inputClass =
-    "default-radius w-full border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-gray-300";
 
 const CONNECTION_FAILED = "The check did not complete. Check your connection and try again.";
 
@@ -57,9 +56,6 @@ export default function AutoFill({ onAdd }: { onAdd: (rows: AddedRow[]) => void 
 
     return (
         <div className="space-y-3">
-            <p className="text-sm text-gray-600">
-                Fill automatically from a sign-in provider&apos;s published keys, or from a server&apos;s TLS settings.
-            </p>
             <div className="grid gap-3 md:grid-cols-2">
                 <form
                     className="flex gap-2"
@@ -78,7 +74,7 @@ export default function AutoFill({ onAdd }: { onAdd: (rows: AddedRow[]) => void 
                         spellCheck={false}
                         autoComplete="off"
                     />
-                    <LRButton type="submit" variant="secondary" disabled={!provider.trim() || busy !== null}>
+                    <LRButton type="submit" variant="secondary-outline" disabled={!provider.trim() || busy !== null}>
                         {busy === "provider" ? "Checking…" : "Check provider"}
                     </LRButton>
                 </form>
@@ -99,7 +95,7 @@ export default function AutoFill({ onAdd }: { onAdd: (rows: AddedRow[]) => void 
                         spellCheck={false}
                         autoComplete="off"
                     />
-                    <LRButton type="submit" variant="secondary" disabled={!server.trim() || busy !== null}>
+                    <LRButton type="submit" variant="secondary-outline" disabled={!server.trim() || busy !== null}>
                         {busy === "server" ? "Checking…" : "Check server"}
                     </LRButton>
                 </form>
@@ -112,7 +108,7 @@ export default function AutoFill({ onAdd }: { onAdd: (rows: AddedRow[]) => void 
             )}
 
             {found && (
-                <div className="default-radius space-y-2 border-2 border-gray-50 bg-gray-50 p-3">
+                <div className="default-radius space-y-2 border-2 border-gray-100 bg-white p-3">
                     <p className="text-sm font-medium text-gray-800">{found.title}</p>
                     {found.rows.length === 0 && <p className="text-sm text-gray-600">No quantum-vulnerable cryptography found here.</p>}
                     {found.rows.map((row, i) => (
