@@ -1,4 +1,4 @@
-import { STATUS, STATUS_ORDER, formatCount, percent, type Counts } from "@/lib/qsearch/analytics";
+import { STATUS, STATUS_ORDER, formatCount, percent, vulnerableCount, type Counts } from "@/lib/qsearch/analytics";
 import { Swatch } from "./StatusLegend";
 
 const SIZE = 200;
@@ -52,7 +52,7 @@ export default function ExposureDonut({ counts }: { counts: Counts }) {
           ))}
         </svg>
         <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-4xl font-semibold text-gray-900">{percent(counts.vulnerable, total)}</span>
+          <span className="text-4xl font-semibold text-gray-900">{percent(vulnerableCount(counts), total)}</span>
           <span className="text-sm text-gray-600">Vulnerable</span>
         </div>
       </div>

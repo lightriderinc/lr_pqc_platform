@@ -5,26 +5,69 @@ import { describeAlgorithm } from "./algorithms";
 import { fixFor, type FixFinding } from "./fixes";
 import { isComment, isTestPath } from "./tags";
 
-export type Status = "vulnerable" | "safe" | "other";
+/** A finding's classification, as a badge shows it. */
+export type Classification = "vulnerable" | "safe" | "other";
+
+export type Priority = "Critical" | "High" | "Medium" | "Low";
+
+export const PRIORITY_ORDER: Priority[] = ["Critical", "High", "Medium", "Low"];
 
 /**
- * The platform's status colors, as the badges use them. Red and green alone
- * are hard to tell apart for some color-blind readers, so every chart names
- * its statuses in a legend or label too. Classes are listed whole so
- * Tailwind generates them.
+ * What the charts draw. Vulnerable findings are split by priority, the same
+ * Critical and High the "Replace first" table and the Findings tags show;
+ * Medium and Low are drawn together.
  */
-export const STATUS: Record<Status, { label: string; bg: string; stroke: string; ink: string }> = {
-  vulnerable: { label: "Vulnerable", bg: "bg-red-600", stroke: "stroke-red-600", ink: "text-white" },
-  safe: { label: "Quantum-safe", bg: "bg-green-500", stroke: "stroke-green-500", ink: "text-white" },
-  other: { label: "Other", bg: "bg-gray-200", stroke: "stroke-gray-200", ink: "text-gray-900" },
+export type Status = "critical" | "high" | "lower" | "safe" | "other";
+
+/**
+ * Chart colors, matching the priority and status tags: Critical red, High
+ * amber, quantum-safe green. Every chart names them in a legend too. Classes
+ * are listed whole so Tailwind generates them.
+ */
+export const STATUS: Record<Status, { label: string; bg: string; stroke: string }> = {
+  critical: { label: "Critical", bg: "bg-red-600", stroke: "stroke-red-600" },
+  high: { label: "High", bg: "bg-[var(--brand-secondary)]", stroke: "stroke-[var(--brand-secondary)]" },
+  lower: { label: "Medium or low", bg: "bg-gray-400", stroke: "stroke-gray-400" },
+  safe: { label: "Quantum-safe", bg: "bg-green-500", stroke: "stroke-green-500" },
+  other: { label: "Other", bg: "bg-gray-200", stroke: "stroke-gray-200" },
 };
 
-export const STATUS_ORDER: Status[] = ["vulnerable", "safe", "other"];
+export const STATUS_ORDER: Status[] = ["critical", "high", "lower", "safe", "other"];
 
-export function statusOf(classification: string): Status {
+/** Every priority of vulnerable. */
+export const VULNERABLE: Status[] = ["critical", "high", "lower"];
+
+export const vulnerableCount = (c: Counts) => c.critical + c.high + c.lower;
+
+export function classificationOf(classification: string): Classification {
   if (classification === "quantum-vulnerable") return "vulnerable";
   if (classification === "pqc-ready") return "safe";
   return "other";
+}
+
+/**
+ * How urgent a vulnerable finding is: broken or exposed today is Critical,
+ * then the scanner's own risk. Null for findings that need no replacing.
+ */
+export function priorityOf(
+  f: FixFinding & { risk: string },
+  now: Date,
+): Priority | null {
+  if (classificationOf(f.classification) !== "vulnerable") return null;
+  if (fixFor(f, now)?.group === "now") return "Critical";
+  const risk = f.risk.toLowerCase();
+  if (risk === "high") return "High";
+  if (risk === "medium") return "Medium";
+  return "Low";
+}
+
+/** A finding's chart status. */
+export function statusOf(f: FixFinding & { risk: string }, now: Date): Status {
+  const priority = priorityOf(f, now);
+  if (priority === "Critical") return "critical";
+  if (priority === "High") return "high";
+  if (priority) return "lower";
+  return classificationOf(f.classification) === "safe" ? "safe" : "other";
 }
 
 const PURPOSES: Record<string, string> = {
@@ -67,17 +110,13 @@ export interface Countable extends FixFinding {
 
 export type Counts = Record<Status, number>;
 
-const zero = (): Counts => ({ vulnerable: 0, safe: 0, other: 0 });
+const zero = (): Counts => ({ critical: 0, high: 0, lower: 0, safe: 0, other: 0 });
 
 export interface Row {
   name: string;
   counts: Counts;
   total: number;
 }
-
-export type Priority = "Critical" | "High" | "Medium" | "Low";
-
-export const PRIORITY_ORDER: Priority[] = ["Critical", "High", "Medium", "Low"];
 
 /** One vulnerable algorithm in one use, with what replaces it. */
 export interface PriorityRow {
@@ -115,18 +154,9 @@ function replacementFor(f: Countable): string {
   return "ML-KEM and ML-DSA";
 }
 
-/** Broken or exposed today comes first; then the scanner's own risk. */
-function priorityOf(f: Countable, now: Date): Priority {
-  if (fixFor(f, now)?.group === "now") return "Critical";
-  const risk = f.risk.toLowerCase();
-  if (risk === "high") return "High";
-  if (risk === "medium") return "Medium";
-  return "Low";
-}
-
 function ranked(map: Map<string, Counts>, by: (r: Row) => number): Row[] {
   return [...map.entries()]
-    .map(([name, counts]) => ({ name, counts, total: counts.vulnerable + counts.safe + counts.other }))
+    .map(([name, counts]) => ({ name, counts, total: STATUS_ORDER.reduce((n, s) => n + counts[s], 0) }))
     .sort((a, b) => by(b) - by(a) || b.total - a.total || a.name.localeCompare(b.name));
 }
 
@@ -146,18 +176,18 @@ export function analyze(findings: Countable[], options: { includeTests: boolean;
   const priorities = new Map<string, PriorityRow>();
 
   for (const f of counted) {
-    const status = statusOf(f.classification);
+    const status = statusOf(f, options.now);
     const family = familyOf(f.algorithm, f.service);
     const purpose = purposeOf(f.service);
     counts[status] += 1;
     add(algorithms, family, status);
     add(purposes, purpose, status);
     add(categories, categoryOf(f), status);
-    if (status !== "vulnerable") continue;
+    if (!VULNERABLE.includes(status)) continue;
     add(files, f.asset, status);
 
     const key = `${family}\u0000${purpose}`;
-    const priority = priorityOf(f, options.now);
+    const priority = priorityOf(f, options.now)!;
     const row = priorities.get(key);
     if (!row) {
       priorities.set(key, { algorithm: family, purpose, replacement: replacementFor(f), priority, count: 1 });
@@ -174,7 +204,7 @@ export function analyze(findings: Countable[], options: { includeTests: boolean;
     algorithms: ranked(algorithms, (r) => r.total),
     purposes: ranked(purposes, (r) => r.total),
     categories: ranked(categories, (r) => r.total),
-    files: ranked(files, (r) => r.counts.vulnerable),
+    files: ranked(files, (r) => vulnerableCount(r.counts)),
     priorities: [...priorities.values()].sort(
       (a, b) =>
         PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority) ||

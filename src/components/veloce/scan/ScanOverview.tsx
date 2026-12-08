@@ -1,6 +1,6 @@
 import { COVERAGE } from "@/lib/qsearch/cbom";
 import { breakdown } from "@/lib/qsearch/counts";
-import { analyze, formatCount, percent, topRows } from "@/lib/qsearch/analytics";
+import { analyze, formatCount, percent, topRows, vulnerableCount } from "@/lib/qsearch/analytics";
 import { useMemo, type ReactNode } from "react";
 import ScanAlerts from "../ScanAlerts";
 import type { ScanResult } from "../ScanConsole";
@@ -38,7 +38,8 @@ export default function ScanOverview({
 }) {
   const counts = useMemo(() => breakdown(result.findings), [result]);
   const data = useMemo(() => analyze(result.findings, { includeTests: true, now: at }), [result, at]);
-  const { vulnerable, safe } = data.counts;
+  const vulnerable = vulnerableCount(data.counts);
+  const { safe } = data.counts;
 
   return (
     <section aria-label="Scan overview" className="default-radius space-y-8 border border-gray-100 bg-white p-4 sm:p-6">
@@ -75,17 +76,18 @@ export default function ScanOverview({
           tone={safe > 0 ? "good" : "neutral"}
         />
         <Stat
-          label="High risk"
-          value={formatCount(result.high_risk)}
-          sub="Highest priority"
-          tone={result.high_risk > 0 ? "warn" : "neutral"}
+          label="Critical"
+          value={formatCount(data.counts.critical)}
+          sub="Broken or exposed today"
+          tone={data.counts.critical > 0 ? "bad" : "neutral"}
+        />
+        <Stat
+          label="High"
+          value={formatCount(data.counts.high)}
+          sub="Quantum-vulnerable, high risk"
+          tone={data.counts.high > 0 ? "warn" : "neutral"}
         />
         <Stat label="Files affected" value={formatCount(data.filesAffected)} sub={`Of ${formatCount(result.files_scanned)} scanned`} />
-        <Stat
-          label="In test files"
-          value={formatCount(counts.vulnerableInTests)}
-          sub={counts.vulnerableInTests > 0 ? "Usually not in production" : "None"}
-        />
       </div>
 
       <ScanAlerts findings={result.findings} at={at} />

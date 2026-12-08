@@ -3,7 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import LRButton from "@/components/ui/LRButton";
 import TableShell from "@/components/ui/TableShell";
-import { formatCount } from "@/lib/qsearch/analytics";
+import { PRIORITY_ORDER, formatCount, priorityOf } from "@/lib/qsearch/analytics";
 import { keyLabel } from "@/lib/qsearch/algorithms";
 import { locationOf } from "@/lib/qsearch/counts";
 import { TAGS, isComment, isTestPath, tagsOf } from "@/lib/qsearch/tags";
@@ -11,22 +11,24 @@ import { useMemo, useState } from "react";
 import { MdArrowBack, MdArrowDownward, MdArrowForward, MdArrowUpward, MdClose, MdSearch, MdUnfoldMore } from "react-icons/md";
 import type { ScanResult } from "../ScanConsole";
 import { FILTER_LABEL, filterText, matchesFilter, type FindingFilter } from "./findingFilter";
+import PriorityBadge from "./PriorityBadge";
 import StatusBadge from "./StatusBadge";
 
 type Finding = ScanResult["findings"][number];
 
 const PAGE_SIZE = 50;
 
-type SortKey = "classification" | "risk";
+type SortKey = "classification" | "priority";
 type SortDir = "asc" | "desc";
 
-const ORDER: Record<SortKey, Record<string, number>> = {
-  classification: { "quantum-vulnerable": 0, "pqc-ready": 1 },
-  risk: { high: 0, medium: 1, low: 2 },
-};
+const CLASSIFICATION_RANK: Record<string, number> = { "quantum-vulnerable": 0, "pqc-ready": 1 };
 
-const rankOf = (order: Record<string, number>, value: string) =>
-  value.toLowerCase() in order ? order[value.toLowerCase()] : Object.keys(order).length;
+/** Sort position: most urgent first, findings with no priority last. */
+function rankOf(key: SortKey, f: Finding, at: Date): number {
+  if (key === "classification") return CLASSIFICATION_RANK[f.classification] ?? 2;
+  const p = priorityOf(f, at);
+  return p ? PRIORITY_ORDER.indexOf(p) : PRIORITY_ORDER.length;
+}
 
 function SortableHeader({
   label,
@@ -95,10 +97,9 @@ export default function FindingsTable({
         (!q || f.algorithm.toLowerCase().includes(q) || f.asset.toLowerCase().includes(q)),
     );
     if (!sortKey) return list;
-    const order = ORDER[sortKey];
     const dir = sortDir === "asc" ? 1 : -1;
-    return [...list].sort((a, b) => dir * (rankOf(order, a[sortKey]) - rankOf(order, b[sortKey])));
-  }, [findings, query, showComments, hideTests, filter, sortKey, sortDir]);
+    return [...list].sort((a, b) => dir * (rankOf(sortKey, a, at) - rankOf(sortKey, b, at)));
+  }, [findings, query, showComments, hideTests, filter, sortKey, sortDir, at]);
 
   const totalPages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   // A narrower list can leave the page past its end.
@@ -199,7 +200,7 @@ export default function FindingsTable({
           columns={[
             "Algorithm",
             <SortableHeader key="c" label="Status" sortKey="classification" active={sortKey} dir={sortDir} onSort={toggleSort} />,
-            <SortableHeader key="r" label="Risk" sortKey="risk" active={sortKey} dir={sortDir} onSort={toggleSort} />,
+            <SortableHeader key="p" label="Priority" sortKey="priority" active={sortKey} dir={sortDir} onSort={toggleSort} />,
             "Key size",
             "Location",
             "Notes",
@@ -229,7 +230,12 @@ export default function FindingsTable({
               <td className={cell}>
                 <StatusBadge classification={f.classification} hoverBorder />
               </td>
-              <td className={`${cell} text-sm text-gray-600 capitalize`}>{f.risk}</td>
+              <td className={`${cell} text-sm text-gray-400`}>
+                {(() => {
+                  const p = priorityOf(f, at);
+                  return p ? <PriorityBadge priority={p} hoverBorder /> : "—";
+                })()}
+              </td>
               <td className={`${cell} text-sm whitespace-nowrap text-gray-600`}>{keyLabel(f) ?? "—"}</td>
               <td className={`${cell} max-w-[320px] truncate font-mono text-xs text-gray-600`} title={locationOf(f)}>
                 {locationOf(f)}

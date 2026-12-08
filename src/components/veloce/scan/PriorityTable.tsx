@@ -1,13 +1,6 @@
-import Badge from "@/components/ui/Badge";
-import { formatCount, type Priority, type PriorityRow } from "@/lib/qsearch/analytics";
+import { formatCount, type PriorityRow } from "@/lib/qsearch/analytics";
 import { MdArrowForward } from "react-icons/md";
-
-const VARIANT: Record<Priority, "vulnerable" | "warn" | "neutral" | "context"> = {
-  Critical: "vulnerable",
-  High: "warn",
-  Medium: "neutral",
-  Low: "context",
-};
+import PriorityBadge from "./PriorityBadge";
 
 const cell = "border-b border-gray-100 px-4 py-3";
 
@@ -63,7 +56,7 @@ export default function PriorityTable({
               </td>
               <td className={`${cell} text-right font-medium text-gray-800 tabular-nums`}>{formatCount(r.count)}</td>
               <td className={cell}>
-                <Badge variant={VARIANT[r.priority]} hoverBorder>{r.priority}</Badge>
+                <PriorityBadge priority={r.priority} hoverBorder />
               </td>
             </tr>
           ))}

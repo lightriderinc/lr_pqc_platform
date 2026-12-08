@@ -3,7 +3,7 @@
 import CodeBlock from "@/components/ui/CodeBlock";
 import LRButton from "@/components/ui/LRButton";
 import Modal from "@/components/ui/Modal";
-import { purposeOf } from "@/lib/qsearch/analytics";
+import { priorityOf, purposeOf } from "@/lib/qsearch/analytics";
 import { keyLabel } from "@/lib/qsearch/algorithms";
 import { locationOf } from "@/lib/qsearch/counts";
 import { fixFor } from "@/lib/qsearch/fixes";
@@ -11,6 +11,7 @@ import { TAGS, tagsOf } from "@/lib/qsearch/tags";
 import type { ReactNode } from "react";
 import { MdBuild } from "react-icons/md";
 import type { ScanResult } from "../ScanConsole";
+import PriorityBadge from "./PriorityBadge";
 import StatusBadge from "./StatusBadge";
 
 type Finding = ScanResult["findings"][number];
@@ -47,7 +48,13 @@ export default function FindingDetails({
   const rows: { label: string; value: ReactNode }[] = finding
     ? [
         { label: "Status", value: <StatusBadge classification={finding.classification} /> },
-        { label: "Risk", value: finding.risk },
+        {
+          label: "Priority",
+          value: (() => {
+            const p = priorityOf(finding, at);
+            return p ? <PriorityBadge priority={p} /> : "";
+          })(),
+        },
         { label: "Used for", value: finding.service ? purposeOf(finding.service) : "" },
         { label: "Key size", value: keyText(finding) },
         { label: "Location", value: mono(locationOf(finding)) },

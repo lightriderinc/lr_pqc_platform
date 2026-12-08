@@ -1,6 +1,6 @@
 "use client";
 
-import { STATUS_ORDER, analyze, formatCount, type Countable } from "@/lib/qsearch/analytics";
+import { STATUS_ORDER, VULNERABLE, analyze, formatCount, type Countable } from "@/lib/qsearch/analytics";
 import { isComment, isTestPath } from "@/lib/qsearch/tags";
 import { useMemo, useState } from "react";
 import BarChart from "./BarChart";
@@ -98,7 +98,7 @@ export default function ScanAnalytics({
               <BarChart
                 label="Vulnerable findings by file"
                 rows={files}
-                statuses={["vulnerable"]}
+                statuses={VULNERABLE}
                 renderName={(name) => <FileName path={name} />}
                 onSelect={(value) => onSelect({ kind: "file", value })}
               />
