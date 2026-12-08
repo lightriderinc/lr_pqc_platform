@@ -104,6 +104,8 @@ export interface AuditSummary {
 export interface DomainAudit {
   domain: string;
   verified: boolean;
+  /** When not verified: what the ownership check found, so the record can be fixed. */
+  verifyHint?: string | null;
   checkedAt: string;
   summary: AuditSummary;
   /** Notes about limits reached or sources that could not be read. */
@@ -146,21 +148,50 @@ export function challengeFor(owner: string, domain: string, secret: string): Cha
   return { name: `_qsearch-challenge.${domain}`, value: `qsearch-verify=${proof}` };
 }
 
-/** True when the domain, or a parent of it, carries this person's record. */
-async function isVerified(owner: string, domain: string, deps: AuditDeps): Promise<boolean> {
-  if (!deps.secret) return false;
+/** A TXT value as providers store it: pasted quotes and stray spaces removed. */
+const cleanTxt = (chunks: string[]) => chunks.join("").trim().replace(/^"+|"+$/g, "").trim().toLowerCase();
+
+async function txtAt(name: string, deps: AuditDeps): Promise<string[]> {
+  try {
+    return (await deps.resolveTxt(name)).map(cleanTxt);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Whether the domain, or a parent of it, carries this person's record and,
+ * when it does not, what was found instead, so the person can fix it.
+ */
+async function checkOwnership(owner: string, domain: string, deps: AuditDeps): Promise<{ verified: boolean; hint: string | null }> {
+  if (!deps.secret) return { verified: false, hint: null };
   const labels = domain.split(".");
   for (let i = 0; i <= labels.length - 2; i++) {
-    const candidate = labels.slice(i).join(".");
-    const { name, value } = challengeFor(owner, candidate, deps.secret);
-    try {
-      const records = (await deps.resolveTxt(name)).map((chunks) => chunks.join(""));
-      if (records.includes(value)) return true;
-    } catch {
-      /* no record at this level */
-    }
+    const { name, value } = challengeFor(owner, labels.slice(i).join("."), deps.secret);
+    if ((await txtAt(name, deps)).includes(value)) return { verified: true, hint: null };
   }
-  return false;
+
+  // Not verified: look for the usual mistakes at the domain itself.
+  const { name, value } = challengeFor(owner, domain, deps.secret);
+  const [atName, doubled, atRoot] = await Promise.all([
+    txtAt(name, deps),
+    txtAt(`${name}.${domain}`, deps),
+    txtAt(domain, deps),
+  ]);
+  const ours = (records: string[]) => records.filter((r) => r.startsWith("qsearch-verify="));
+  let hint: string;
+  if (doubled.includes(value)) {
+    hint = `The record was found at ${name}.${domain}: your DNS provider added the domain to the name a second time. Enter the name as _qsearch-challenge only.`;
+  } else if (atRoot.includes(value)) {
+    hint = `The record was found on ${domain} itself, not at ${name}. Set the record's name (host) to _qsearch-challenge.`;
+  } else if (ours(atName).length > 0) {
+    hint = `A qsearch-verify record was found at ${name}, but its value does not match. The value is tied to your account and to this server, so copy it again from this page.`;
+  } else if (ours(doubled).length > 0) {
+    hint = `A qsearch-verify record was found at ${name}.${domain} (the domain was added twice) and its value does not match. Enter the name as _qsearch-challenge and copy the value again from this page.`;
+  } else {
+    hint = `No TXT record was found at ${name} in public DNS yet. New records usually appear within minutes, but if this name was looked up before the record existed, resolvers may remember "no record" for up to an hour.`;
+  }
+  return { verified: false, hint };
 }
 
 // ---------- hosts ----------
@@ -350,7 +381,7 @@ export async function auditDomain(owner: string, input: string, deps: AuditDeps)
   const domain = parseDomain(input);
   const deadline = Date.now() + (deps.budgetMs ?? BUDGET_MS);
   const notes: string[] = [];
-  const verified = await isVerified(owner, domain, deps);
+  const { verified, hint: verifyHint } = await checkOwnership(owner, domain, deps);
 
     // Hosts are found and checked as one chain, alongside the DNS lookups, so
   // slow DNS answers never use up the time the host checks need.
@@ -388,6 +419,7 @@ export async function auditDomain(owner: string, input: string, deps: AuditDeps)
   return {
     domain,
     verified,
+    verifyHint,
     checkedAt: deps.now().toISOString(),
     summary,
     notes,
@@ -487,12 +519,30 @@ function verifySecret(): string | null {
   return null;
 }
 
-/** DNS with short waits: Node's defaults can take over a minute for a name that does not exist. */
+/**
+ * DNS with short waits: Node's defaults can take over a minute for a name
+ * that does not exist. Public resolvers first, as the audit is a view from
+ * outside and a local router or office resolver can keep answering "no
+ * record" long after one was added; the system resolver when they cannot be
+ * reached (outbound DNS blocked).
+ */
+const publicResolver = new Resolver({ timeout: 3000, tries: 1 });
+publicResolver.setServers(["1.1.1.1", "8.8.8.8"]);
 const resolver = new Resolver({ timeout: 3000, tries: 2 });
+const UNREACHABLE_DNS = new Set(["ETIMEOUT", "ECONNREFUSED", "ESERVFAIL", "ECANCELLED", "EREFUSED"]);
+
+async function resolveTxt(name: string): Promise<string[][]> {
+  try {
+    return await publicResolver.resolveTxt(name);
+  } catch (e) {
+    if (UNREACHABLE_DNS.has((e as NodeJS.ErrnoException).code ?? "")) return resolver.resolveTxt(name);
+    throw e;
+  }
+}
 
 export const realDeps = (): AuditDeps => ({
   fetchJson,
-  resolveTxt: (name) => resolver.resolveTxt(name),
+  resolveTxt,
   checkServer: (host, port) => checkServer(host, port),
   now: () => new Date(),
   secret: verifySecret(),
