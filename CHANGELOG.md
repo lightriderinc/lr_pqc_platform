@@ -1,3 +1,10 @@
+## [1.3.5](https://github.com/lightriderinc/lr_pqc_platform/compare/v1.3.4...v1.3.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* added cloud links for settings pages ([a955cf6](https://github.com/lightriderinc/lr_pqc_platform/commit/a955cf6dcd25f7552e857ca98436d7c3fc3b8ba8))
+
 ## [1.3.4](https://github.com/lightriderinc/lr_pqc_platform/compare/v1.3.3...v1.3.4) (2026-12-08)
 
 
