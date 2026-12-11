@@ -20,6 +20,24 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Dashboard: scans from Veloce Desktop and the SDK
+
+`POST /api/veloce/qsearch` stores a qSearch scan sent with a user's Light Rider
+API key (`Authorization: Bearer lr_live_...`); the Dashboard (`/dashboard`)
+lists them for the signed-in user and opens each one in the same results view
+as the online qSearch. The body is JSON in the format
+`lightrider-qsearch-upload/1` (see `src/lib/qsearch/uploadedScans.ts`),
+optionally `Content-Encoding: gzip`. `?check=1` only checks the key.
+
+Settings it needs:
+
+| Variable | Value |
+| --- | --- |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | The project holding `qsearch_scans` (run `supabase/qsearch_scans.sql` once) |
+| `LR_CLOUD_URL` | Light Rider Cloud for this environment, such as `https://cloud.lightriderinc.com` |
+| `PQC_SERVICE_SECRET` | The same random value as cloud's `PQC_SERVICE_SECRET`; cloud tells which user owns a key only to a caller that has it |
+| `CLOUD_VERCEL_PROTECTION_BYPASS` | Optional, for cloud preview deployments |
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

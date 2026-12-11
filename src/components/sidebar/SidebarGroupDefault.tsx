@@ -1,5 +1,5 @@
 import { IoDocumentTextSharp } from "react-icons/io5";
-import { MdApps, MdTravelExplore } from "react-icons/md";
+import { MdApps, MdSpaceDashboard, MdTravelExplore } from "react-icons/md";
 import SidebarNavGroup from "./SidebarNavGroup";
 import SidebarNavItem from "./SidebarNavItem";
 
@@ -14,12 +14,13 @@ export default function SidebarGroupDefault({
   return (
     <>
       <SidebarNavGroup label="Veloce">
-        {/* <SidebarNavItem
-        name="Dashboard"
-        href="/"
-        icon={MdVerifiedUser}
-        onNavigate={onNavigate}
-      /> */}
+        {/* Scans sent from Veloce Desktop and the SDK with the user's API key. */}
+        <SidebarNavItem
+          name="Dashboard"
+          href="/dashboard"
+          icon={MdSpaceDashboard}
+          onNavigate={onNavigate}
+        />
         <SidebarNavItem
           name="qSearch"
           href="/qsearch"

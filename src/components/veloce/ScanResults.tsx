@@ -75,10 +75,11 @@ function downloadsFor(result: ScanResult, at: Date): DownloadItem[] {
 }
 
 /** A finished scan: the overview first, then analytics, findings, fix plan and inventory as tabs. */
-export default function ScanResults({ result }: { result: ScanResult | null }) {
-  // Scans are not stored, so the time this result is first shown is the scan's
-  // time. The page remounts this panel for every new result.
-  const [at] = useState(() => new Date());
+export default function ScanResults({ result, scannedAt }: { result: ScanResult | null; scannedAt?: string }) {
+  // Online scans are not stored, so the time this result is first shown is the
+  // scan's time; the page remounts this panel for every new result. A scan
+  // uploaded to the Dashboard brings its own time.
+  const [at] = useState(() => (scannedAt ? new Date(scannedAt) : new Date()));
   const [tab, setTab] = useState<TabId>("analytics");
   const [filter, setFilter] = useState<FindingFilter | null>(null);
   const [open, setOpen] = useState<ScanResult["findings"][number] | null>(null);
