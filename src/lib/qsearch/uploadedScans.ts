@@ -8,6 +8,9 @@
 import type { ScanData, ScanResult } from "@/app/qsearch/actions";
 import { redactDetail } from "@/lib/qsearch/redact";
 import { supabase } from "@/lib/supabase/client";
+import { randomUUID } from "crypto";
+import { readFile, writeFile } from "fs/promises";
+import { join } from "path";
 
 /** The upload body, version 1. */
 export const UPLOAD_FORMAT = "lightrider-qsearch-upload/1";
@@ -20,6 +23,26 @@ export const MAX_FINDINGS = 25_000;
 const MAX_DETAIL = 400;
 
 const TABLE = "qsearch_scans";
+
+/**
+ * Local test mode, for `npm run dev` without Light Rider Cloud or Supabase:
+ * QSEARCH_LOCAL_UPLOADS=1 in .env.local. Any well-formed key is accepted and
+ * scans are kept in .local-uploads.json in the project folder, shown to
+ * whoever is signed in. Never on in production.
+ */
+const LOCAL = process.env.NODE_ENV !== "production" && process.env.QSEARCH_LOCAL_UPLOADS === "1";
+const LOCAL_FILE = join(process.cwd(), ".local-uploads.json");
+const LOCAL_OWNER = "local-test";
+
+async function localRows(): Promise<Row[]> {
+  try {
+    return JSON.parse(await readFile(LOCAL_FILE, "utf8")) as Row[];
+  } catch {
+    return [];
+  }
+}
+
+const saveLocalRows = (rows: Row[]) => writeFile(LOCAL_FILE, JSON.stringify(rows));
 
 /** One uploaded scan in the Dashboard list (no findings). */
 export type UploadedScanSummary = {
@@ -57,6 +80,7 @@ export class UploadError extends Error {
  * revoked key. Throws UploadError(503) when cloud cannot be asked.
  */
 export async function resolveKeyOwner(key: string): Promise<string | null> {
+  if (LOCAL) return API_KEY_RE.test(key) ? LOCAL_OWNER : null;
   const base = process.env.LR_CLOUD_URL ?? "";
   const secret = process.env.PQC_SERVICE_SECRET ?? "";
   if (!/^https?:\/\//.test(base) || !secret) {
@@ -208,6 +232,24 @@ function summaryOf(row: Row): UploadedScanSummary {
 
 /** Stores an upload for its owner; returns its id. */
 export async function saveUpload(owner: string, upload: ParsedUpload): Promise<string> {
+  if (LOCAL) {
+    const id = randomUUID();
+    const rows = await localRows();
+    rows.push({
+      id,
+      project: upload.project,
+      file_name: upload.host ?? upload.project,
+      created_at: new Date().toISOString(),
+      files_scanned: upload.data.files_scanned,
+      quantum_vulnerable: upload.data.quantum_vulnerable,
+      high_risk: upload.data.high_risk,
+      pqc_ready: upload.data.pqc_ready,
+      findings: upload.data.findings,
+      reports: { source: upload.source, host: upload.host, client: upload.client, scanner: upload.scanner, scanned_at: upload.scannedAt },
+    });
+    await saveLocalRows(rows);
+    return id;
+  }
   const { data, error } = await supabase
     .from(TABLE)
     .insert({
@@ -239,6 +281,7 @@ export async function saveUpload(owner: string, upload: ParsedUpload): Promise<s
 
 /** The owner's uploaded scans, newest first (no findings). */
 export async function listUploads(owner: string, limit = 100): Promise<UploadedScanSummary[]> {
+  if (LOCAL) return (await localRows()).reverse().slice(0, limit).map(summaryOf);
   const { data, error } = await supabase
     .from(TABLE)
     .select(SUMMARY_COLUMNS)
@@ -255,6 +298,10 @@ export async function listUploads(owner: string, limit = 100): Promise<UploadedS
 /** One of the owner's scans with its findings, ready for the results view. */
 export async function getUpload(owner: string, id: string): Promise<UploadedScan | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (LOCAL) {
+    const row = (await localRows()).find((r) => r.id === id);
+    return row ? withResult(row) : null;
+  }
   const { data, error } = await supabase
     .from(TABLE)
     .select(`${SUMMARY_COLUMNS}, findings`)
@@ -266,7 +313,10 @@ export async function getUpload(owner: string, id: string): Promise<UploadedScan
     throw new Error("Could not load this scan.");
   }
   if (!data) return null;
-  const row = data as Row;
+  return withResult(data as Row);
+}
+
+function withResult(row: Row): UploadedScan {
   const summary = summaryOf(row);
   return {
     ...summary,
@@ -284,6 +334,10 @@ export async function getUpload(owner: string, id: string): Promise<UploadedScan
 
 /** Deletes one of the owner's scans. */
 export async function deleteUpload(owner: string, id: string): Promise<void> {
+  if (LOCAL) {
+    await saveLocalRows((await localRows()).filter((r) => r.id !== id));
+    return;
+  }
   const { error } = await supabase.from(TABLE).delete().eq("owner_id", owner).eq("id", id);
   if (error) {
     console.error("[uploads] could not delete a scan:", error.message);

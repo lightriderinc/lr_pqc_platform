@@ -38,6 +38,11 @@ Settings it needs:
 | `PQC_SERVICE_SECRET` | The same random value as cloud's `PQC_SERVICE_SECRET`; cloud tells which user owns a key only to a caller that has it |
 | `CLOUD_VERCEL_PROTECTION_BYPASS` | Optional, for cloud preview deployments |
 
+To try the Dashboard with `npm run dev` without Light Rider Cloud or Supabase,
+set `QSEARCH_LOCAL_UPLOADS=1` in `.env.local`: any well-formed key is accepted
+and scans are kept in `.local-uploads.json` in the project folder. It is
+ignored in production.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

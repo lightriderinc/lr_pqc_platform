@@ -17,3 +17,6 @@ Thumbs.db
 # Debug logs
 npm-debug.log*
 tsconfig.tsbuildinfo
+
+# Dashboard uploads in local test mode (QSEARCH_LOCAL_UPLOADS=1)
+.local-uploads.json
