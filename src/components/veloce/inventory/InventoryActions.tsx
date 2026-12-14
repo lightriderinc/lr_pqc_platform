@@ -30,7 +30,7 @@ export default function InventoryActions({
 
   return (
     <div
-      className={`default-radius sticky bottom-0 z-10 flex flex-col gap-4 border-2 p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:flex-row lg:items-center lg:justify-between ${
+      className={`default-radius flex flex-col gap-4 border-2 p-4 lg:flex-row lg:items-center lg:justify-between ${
         incomplete ? "border-amber-300 bg-amber-50" : "border-gray-50 bg-white"
       }`}
     >
