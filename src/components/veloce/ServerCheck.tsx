@@ -197,7 +197,7 @@ export default function ServerCheck() {
             {checking ? "Checking…" : "Check"}
           </LRButton>
         </form>
-        <ToolNote>Only check servers your organization runs. Nothing is stored.</ToolNote>
+        <ToolNote>Check your organization&apos;s servers.</ToolNote>
         {error && <ToolError>{error}</ToolError>}
       </ToolBox>
       {result && <Result key={`${result.host}:${result.port}:${result.checkedAt}`} check={result} />}
