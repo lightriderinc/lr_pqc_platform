@@ -6,15 +6,31 @@ import ScanResults from "@/components/veloce/ScanResults";
 import ServerCheck from "@/components/veloce/ServerCheck";
 import { useState } from "react";
 import { MdCode, MdDns, MdPublic } from "react-icons/md";
+import InfoBox from "../ui/InfoBox";
 import ToolPanel from "./ToolPanel";
 import ToolPicker, { type Tool } from "./ToolPicker";
 
 type ToolId = "code" | "domain" | "server";
 
 const TOOLS: Tool<ToolId>[] = [
-  { id: "code", title: "Scan code", description: "Find weak cryptography in your files.", icon: MdCode },
-  { id: "domain", title: "Audit a domain", description: "Check every public site of a domain.", icon: MdPublic },
-  { id: "server", title: "Check a server", description: "Test one server's secure connection.", icon: MdDns },
+  {
+    id: "code",
+    title: "Scan code",
+    description: "Find weak cryptography in your files.",
+    icon: MdCode,
+  },
+  {
+    id: "domain",
+    title: "Audit a domain",
+    description: "Check every public site of a domain.",
+    icon: MdPublic,
+  },
+  {
+    id: "server",
+    title: "Check a server",
+    description: "Test one server's secure connection.",
+    icon: MdDns,
+  },
 ];
 
 export default function QSearch() {
@@ -30,9 +46,17 @@ export default function QSearch() {
   return (
     <div className="animate-fade-in-up">
       <h1 className="text-2xl font-semibold text-gray-700">qSearch</h1>
-      <p className="text-sm text-gray-600">Find cryptography that a quantum computer could break.</p>
+      <p className="text-sm text-gray-600 mb-12">
+        Find cryptography that a quantum computer could break.
+      </p>
 
-      <div className="mt-8">
+      <div>
+        <InfoBox>
+          Uploaded files and scan results are not stored on our servers.
+        </InfoBox>
+      </div>
+
+      <div className="mt-6">
         <ToolPicker tools={TOOLS} active={tool} onSelect={setTool} />
       </div>
 

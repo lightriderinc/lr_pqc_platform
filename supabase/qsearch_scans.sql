@@ -1,5 +1,11 @@
 -- qSearch scan history. Run once in the Supabase SQL editor.
 --
+-- Holds the scans Veloce Desktop and the SDK upload with a user's Light Rider
+-- API key (src/app/api/veloce/qsearch/route.ts), shown on the Dashboard.
+-- The online qSearch page stores nothing. For an upload, file_name is the
+-- computer name and reports holds where it came from: source, host, client,
+-- scanner and scanned_at.
+--
 -- Only the website's server reads and writes this table, with the service
 -- role key, and every query is filtered by owner_id there. Row level security
 -- is enabled with no policies, so the public anon key can read nothing.

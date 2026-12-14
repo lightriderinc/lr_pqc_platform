@@ -14,7 +14,10 @@ export type DownloadItem = {
   build: () => string;
 };
 
-/** One button that opens every download for a result. */
+/**
+ * A split button: the main part downloads the first item, the arrow opens
+ * the other formats.
+ */
 export default function DownloadMenu({ items }: { items: DownloadItem[] }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -39,27 +42,39 @@ export default function DownloadMenu({ items }: { items: DownloadItem[] }) {
     };
   }, [open]);
 
+  const [main, ...others] = items;
+  if (!main) return null;
+
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className="relative flex">
       <LRButton
-        ref={button}
         variant="secondary-outline"
         icon={<MdFileDownload className="text-lg" />}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => downloadFile(main.build(), main.filename, main.mimeType)}
+        title={`${main.label} (${main.format})`}
+        className={others.length ? "rounded-r-none!" : undefined}
       >
-        <span className="flex items-center gap-1">
-          Download
-          <MdExpandMore aria-hidden="true" className={`text-lg transition-transform ${open ? "rotate-180" : ""}`} />
-        </span>
+        Download {main.label}
       </LRButton>
+      {others.length > 0 && (
+        <LRButton
+          ref={button}
+          variant="secondary-outline"
+          aria-label="Other download formats"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="-ml-px rounded-l-none! px-2!"
+          icon={<MdExpandMore aria-hidden="true" className={`text-lg transition-transform ${open ? "rotate-180" : ""}`} />}
+        />
+      )}
       {open && (
         <div
           role="menu"
-          className="default-radius absolute left-0 z-20 sm:right-0 sm:left-auto mt-1 w-64 border border-gray-100 bg-white py-1 shadow-lg"
+          className="default-radius absolute top-full left-0 z-20 sm:right-0 sm:left-auto mt-1 w-64 border border-gray-100 bg-white py-1 shadow-lg"
         >
-          {items.map((item) => (
+          <p className="px-4 pt-1 pb-2 text-xs font-medium text-gray-500">Other formats</p>
+          {others.map((item) => (
             <button
               key={item.filename}
               type="button"

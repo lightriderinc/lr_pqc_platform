@@ -94,7 +94,7 @@ export default function ScanConsole({
       )}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <ToolNote>Only upload code you may share. Files are deleted after the scan and nothing is stored.</ToolNote>
+        <ToolNote>Only upload code you own or have permission to share. Files are deleted after the scan.</ToolNote>
         {completed ? (
           <LRButton
             variant="secondary-outline"
