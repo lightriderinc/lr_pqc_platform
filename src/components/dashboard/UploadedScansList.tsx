@@ -23,7 +23,7 @@ export default function UploadedScansList({ scans, error }: { scans: UploadedSca
       <EmptyState
         icon={<MdComputer />}
         title="No scans yet"
-        description="In Veloce Desktop, open qSearch, go to Migrate and turn on Light Rider PQC platform. It sends each scan here with your Light Rider API key."
+        description="In Veloce Desktop, open qSearch, go to Migrate and turn on Light Rider PQC platform. Your scan results and analytics will be accessible here."
       />
     );
   }
