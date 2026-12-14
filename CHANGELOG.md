@@ -1,3 +1,12 @@
+## [1.3.6](https://github.com/lightriderinc/lr_pqc_platform/compare/v1.3.5...v1.3.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* default download format CBOM ([4fd4abd](https://github.com/lightriderinc/lr_pqc_platform/commit/4fd4abd6d5615ede4c1073775bdb0b01abfea7cb))
+* info not stored info box ([6cc2792](https://github.com/lightriderinc/lr_pqc_platform/commit/6cc2792d610e3167853c993a70cb6f0c33e9cdd7))
+* inventory actions not sticky ([5516d1c](https://github.com/lightriderinc/lr_pqc_platform/commit/5516d1c331df5c5cba0d5144d4adc819ecb621a6))
+
 ## [1.3.5](https://github.com/lightriderinc/lr_pqc_platform/compare/v1.3.4...v1.3.5) (2026-12-09)
 
 
