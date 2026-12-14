@@ -31,7 +31,26 @@ const PREFIX = "scan-results";
 function downloadsFor(result: ScanResult, at: Date): DownloadItem[] {
   const stamp = at.toISOString().slice(0, 10);
   const { signed, ...scan } = result;
+  // The first is the default download; the rest are under the arrow.
   return [
+    {
+      label: "CBOM",
+      format: "CycloneDX 1.6",
+      filename: `qsearch-cbom-${stamp}.cdx.json`,
+      mimeType: "application/json",
+      // The CBOM lists cryptography in code and files, not mentions in comments.
+      // A new serial number each time, as CycloneDX requires per BOM.
+      build: () =>
+        JSON.stringify(
+          buildCbom(result.findings.filter((f) => !isComment(f)), {
+            project: result.project,
+            timestamp: at.toISOString(),
+            serial: crypto.randomUUID(),
+          }),
+          null,
+          2,
+        ),
+    },
     {
       label: "Summary",
       format: "TXT",
@@ -52,24 +71,6 @@ function downloadsFor(result: ScanResult, at: Date): DownloadItem[] {
       filename: `qsearch-findings-${stamp}.json`,
       mimeType: "application/json",
       build: () => JSON.stringify(signed ?? scan, null, 2),
-    },
-    {
-      label: "CBOM",
-      format: "CycloneDX 1.6",
-      filename: `qsearch-cbom-${stamp}.cdx.json`,
-      mimeType: "application/json",
-      // The CBOM lists cryptography in code and files, not mentions in comments.
-      // A new serial number each time, as CycloneDX requires per BOM.
-      build: () =>
-        JSON.stringify(
-          buildCbom(result.findings.filter((f) => !isComment(f)), {
-            project: result.project,
-            timestamp: at.toISOString(),
-            serial: crypto.randomUUID(),
-          }),
-          null,
-          2,
-        ),
     },
   ];
 }
